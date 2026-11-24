@@ -24,7 +24,6 @@ export class Login {
 
   readonly loading = signal(false);
   readonly errorMessage = signal('');
-  readonly signupMessage = signal('');
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],

@@ -1,0 +1,128 @@
+:host {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: url('../../../../../../public/Overlay+Blur.svg') no-repeat;
+  padding: 16px;
+}
+
+.user-reg-card {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px 48px 10px 48px;
+  width: 100%;
+  max-width: 560px;
+  box-shadow:
+    0 8px 40px rgba(0, 108, 73, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  border-top: 4px solid var(--strong-green);
+  gap: 0;
+}
+
+.user-reg-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  padding-top: 8px;
+}
+
+.div-user-logo {
+  padding: 18px 19px;
+}
+
+.btn-user-register {
+  width: 100%;
+  padding: 16px;
+  background-color: var(--strong-green);
+  color: var(--white-font);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+  margin-bottom: 12px;
+}
+
+.btn-user-register:enabled:hover {
+  background-color: var(--strong-green);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 108, 73, 0.35);
+}
+
+.btn-user-register:active {
+  transform: translateY(0);
+}
+
+form,
+.field-group {
+  display: grid;
+  gap: 8px;
+}
+
+form {
+  gap: 16px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.reg-input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #737d79;
+  border-radius: 8px;
+  background: var(--light-gray-form);
+  color: inherit;
+  font: inherit;
+}
+
+.reg-input::placeholder,
+.date-placeholder {
+  color: #626c67;
+  opacity: 1;
+}
+
+textarea.reg-input {
+  resize: vertical;
+}
+
+.reg-input:focus-visible,
+.btn-user-register:focus-visible {
+  outline: 2px solid var(--strong-green);
+  outline-offset: 2px;
+}
+
+.field-error {
+  color: #a12622;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.btn-user-register:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .user-reg-card {
+    padding: 20px;
+  }
+}

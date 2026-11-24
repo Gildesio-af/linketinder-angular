@@ -1,6 +1,6 @@
 <header class="login-brand">
   <span class="div-logo">
-    <img ngSrc="logo.svg" width="24" height="23" alt="" priority>
+    <img ngSrc="logo.svg" width="24" height="23" alt="" priority />
   </span>
   <span class="logo-font-g">Linketinder</span>
 </header>
@@ -17,10 +17,12 @@
         type="email"
         autocomplete="username"
         placeholder="Digite seu e-mail"
-        [attr.aria-describedby]="form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null"
+        [attr.aria-describedby]="
+          form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null
+        "
         formControlName="email"
         [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
-      >
+      />
 
       @if (form.controls.email.touched && form.controls.email.hasError('required')) {
         <p id="email-error">Informe seu e-mail.</p>
@@ -38,8 +40,10 @@
         placeholder="••••••••"
         formControlName="password"
         [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
-        [attr.aria-describedby]="form.controls.password.touched && form.controls.password.invalid ? 'password-error' : null"
-      >
+        [attr.aria-describedby]="
+          form.controls.password.touched && form.controls.password.invalid ? 'password-error' : null
+        "
+      />
 
       @if (form.controls.password.touched && form.controls.password.invalid) {
         <p id="password-error">
@@ -68,9 +72,8 @@
     <h2 id="signup-heading">Ainda não tem conta?</h2>
     <ul>
       <li><a routerLink="/candidates/registration">Sou candidato</a></li>
-      <li><button type="button" (click)="signupMessage.set('O cadastro de empresa ainda está indisponível.')">Sou empresa</button></li>
+      <li><a routerLink="/companies/registration">Sou empresa</a></li>
     </ul>
-    <p role="status">{{ signupMessage() }}</p>
   </section>
 </main>
 

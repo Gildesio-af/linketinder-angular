@@ -3,15 +3,21 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: 'login',
+    loadComponent: () => import('./features/auth/pages/login/login').then((m) => m.Login),
+  },
+  {
+    path: 'companies/registration',
     loadComponent: () =>
-      import('./features/auth/pages/login/login')
-        .then(m => m.Login),
+      import('./features/companies/pages/company-registration/company-registration').then(
+        (m) => m.CompanyRegistration,
+      ),
   },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   {
     path: 'candidates/registration',
     loadComponent: () =>
-      import('./features/candidates/pages/candidate-registration/candidate-registration')
-        .then(m => m.CandidateRegistration),
-  }
+      import('./features/candidates/pages/candidate-registration/candidate-registration').then(
+        (m) => m.CandidateRegistration,
+      ),
+  },
 ];

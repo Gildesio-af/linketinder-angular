@@ -1,0 +1,121 @@
+<header class="user-reg-header">
+  <span class="div-logo div-user-logo">
+    <img ngSrc="assets/company.svg" width="24" height="24" alt="" priority />
+  </span>
+  <h1 class="title-font">Cadastro de empresa</h1>
+  <p class="description-m">Encontre os melhores talentos para sua empresa</p>
+</header>
+
+<main class="user-reg-card">
+  <form (submit)="register($event)" novalidate [attr.aria-busy]="loading()">
+    <div class="field-row">
+      <div class="field-group">
+        @let nameError = fieldError(registration.user.name());
+        <label for="name">Nome da empresa</label>
+        <input
+          id="name"
+          class="reg-input"
+          type="text"
+          autocomplete="organization"
+          placeholder="Ex.: Corporação cápsula"
+          [formField]="registration.user.name"
+          [attr.aria-invalid]="nameError ? 'true' : null"
+          [attr.aria-describedby]="nameError ? 'name-error' : null"
+        />
+        @if (nameError) {
+          <p class="field-error" id="name-error">{{ nameError }}</p>
+        }
+      </div>
+      <div class="field-group">
+        @let cnpjError = fieldError(registration.company.cnpj());
+        <label for="cnpj">CNPJ</label>
+        <input
+          id="cnpj"
+          class="reg-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Digite apenas números"
+          [formField]="registration.company.cnpj"
+          [attr.aria-invalid]="cnpjError ? 'true' : null"
+          [attr.aria-describedby]="cnpjError ? 'cnpj-error' : null"
+        />
+        @if (cnpjError) {
+          <p class="field-error" id="cnpj-error">{{ cnpjError }}</p>
+        }
+      </div>
+    </div>
+    <div class="field-group">
+      @let emailError = fieldError(registration.user.email());
+      <label for="email">E-mail</label>
+      <input
+        id="email"
+        class="reg-input"
+        type="email"
+        autocomplete="email"
+        placeholder="Ex.: empresa@email.com"
+        [formField]="registration.user.email"
+        [attr.aria-invalid]="emailError ? 'true' : null"
+        [attr.aria-describedby]="emailError ? 'email-error' : null"
+      />
+      @if (emailError) {
+        <p class="field-error" id="email-error">{{ emailError }}</p>
+      }
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        @let passwordError = fieldError(registration.user.password());
+        <label for="password">Senha</label>
+        <input
+          id="password"
+          class="reg-input"
+          type="password"
+          autocomplete="new-password"
+          placeholder="De 6 a 50 caracteres"
+          [formField]="registration.user.password"
+          [attr.aria-invalid]="passwordError ? 'true' : null"
+          [attr.aria-describedby]="passwordError ? 'password-error' : null"
+        />
+        @if (passwordError) {
+          <p class="field-error" id="password-error">{{ passwordError }}</p>
+        }
+      </div>
+      <div class="field-group">
+        @let confirmpasswordError = fieldError(registration.confirmPassword());
+        <label for="confirm-password">Confirme a senha</label>
+        <input
+          id="confirm-password"
+          class="reg-input"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Repita sua senha"
+          [formField]="registration.confirmPassword"
+          [attr.aria-invalid]="confirmpasswordError ? 'true' : null"
+          [attr.aria-describedby]="confirmpasswordError ? 'confirm-password-error' : null"
+        />
+        @if (confirmpasswordError) {
+          <p class="field-error" id="confirm-password-error">{{ confirmpasswordError }}</p>
+        }
+      </div>
+    </div>
+    <div class="field-group">
+      <label for="description">Descrição da empresa (opcional)</label>
+      <textarea
+        id="description"
+        class="reg-input"
+        rows="4"
+        placeholder="Conte sobre sua empresa e sua área de atuação"
+        [formField]="registration.user.description"
+      ></textarea>
+    </div>
+    @if (errorMessage()) {
+      <p class="field-error" role="alert">{{ errorMessage() }}</p>
+    }
+    <button
+      class="btn-user-register label-font-m"
+      type="submit"
+      [disabled]="registration().invalid() || loading()"
+    >
+      {{ loading() ? 'Cadastrando…' : 'Cadastrar empresa' }}
+    </button>
+  </form>
+</main>
