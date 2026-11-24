@@ -7,6 +7,7 @@ import { CandidateRegistration } from './candidate-registration';
 
 describe('CandidateRegistration', () => {
   let fixture: ComponentFixture<CandidateRegistration>;
+  let page: HTMLElement;
   let http: HttpTestingController;
   const navigate = vi.fn();
   const endpoint = `${environment.apiUrl}/core/candidates`;
@@ -24,61 +25,191 @@ describe('CandidateRegistration', () => {
     fixture = TestBed.createComponent(CandidateRegistration);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    page = fixture.nativeElement;
   });
 
   afterEach(() => http.verify());
 
   function fill(id: string, value: string): void {
-    const input: HTMLInputElement = fixture.nativeElement.querySelector('#' + id);
+    const input = page.querySelector<HTMLInputElement | HTMLTextAreaElement>('#' + id)!;
     input.value = value;
     input.dispatchEvent(new Event('input'));
     input.dispatchEvent(new Event('blur'));
   }
 
   function submit(): void {
-    fixture.nativeElement
-      .querySelector('form')
-      .dispatchEvent(new Event('submit', { cancelable: true }));
+    page.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     fixture.detectChanges();
   }
 
-  it('blocks invalid passwords and sends the DTO only when the passwords match', () => {
-    fill('name', 'Ana');
-    fill('last-name', 'Silva');
-    fill('cpf', '12345678901');
-    fill('birth-date', '2001-02-03');
-    fill('email', 'ana@example.com');
-    fill('password', 'short');
-    fill('confirm-password', 'short');
+  const validFields = {
+    name: 'Ana',
+    'last-name': 'Silva',
+    cpf: '01234567890',
+    'birth-date': '2001-02-03',
+    email: 'ana@example.com',
+    password: 'senha123',
+    'confirm-password': 'senha123',
+  };
+
+  function fillValidForm(): void {
+    for (const [id, value] of Object.entries(validFields)) fill(id, value);
+    fixture.detectChanges();
+  }
+
+  function submitButton(): HTMLButtonElement {
+    return page.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  }
+
+  it('começa com o envio desabilitado e sem mensagens de validação', () => {
+    expect(submitButton().disabled).toBe(true);
+    expect(page.querySelector('.field-error')).toBeNull();
     submit();
     http.expectNone(endpoint);
-    expect(fixture.nativeElement.textContent).toContain(
-      'A senha deve ter entre 6 e 50 caracteres.',
+  });
+
+  it.each([
+    ['name', 'Informe seu nome.'],
+    ['last-name', 'Informe seu sobrenome.'],
+    ['cpf', 'Informe seu CPF.'],
+    ['birth-date', 'Informe sua data de nascimento.'],
+    ['email', 'Informe seu e-mail.'],
+    ['password', 'Informe sua senha.'],
+    ['confirm-password', 'Confirme sua senha.'],
+  ])('impede o envio quando o campo %s está vazio', (id, message) => {
+    fillValidForm();
+    fill(id, '');
+    submit();
+
+    const input = page.querySelector('#' + id);
+    expect(input?.getAttribute('aria-invalid')).toBe('true');
+    expect(input?.getAttribute('aria-describedby')).toBe(id + '-error');
+    expect(page.querySelector('#' + id + '-error')?.textContent).toBe(message);
+    expect(submitButton().disabled).toBe(true);
+    http.expectNone(endpoint);
+  });
+
+  it('impede o envio com e-mail inválido', () => {
+    fillValidForm();
+    fill('email', 'ana');
+    submit();
+
+    expect(page.querySelector('#email-error')?.textContent).toBe('Informe um e-mail válido.');
+    http.expectNone(endpoint);
+  });
+
+  it.each([
+    [5, false],
+    [6, true],
+    [50, true],
+    [51, false],
+  ])('valida a senha de %i caracteres', (length, valid) => {
+    fillValidForm();
+    const password = 'a'.repeat(length);
+    fill('password', password);
+    fill('confirm-password', password);
+    fixture.detectChanges();
+
+    const error = page.querySelector('#password-error');
+    expect(submitButton().disabled).toBe(!valid);
+    if (valid) {
+      expect(error).toBeNull();
+    } else {
+      expect(error?.textContent).toBe('A senha deve ter entre 6 e 50 caracteres.');
+      submit();
+      http.expectNone(endpoint);
+    }
+  });
+
+  it('revalida a confirmação quando a senha é alterada', () => {
+    fillValidForm();
+    fill('password', 'outrasenha');
+    submit();
+
+    expect(page.querySelector('#confirm-password-error')?.textContent).toBe(
+      'As senhas devem ser iguais.',
     );
-
-    fill('password', 'senha123');
-    submit();
+    expect(submitButton().disabled).toBe(true);
     http.expectNone(endpoint);
-    expect(fixture.nativeElement.textContent).toContain('As senhas devem ser iguais.');
 
-    fill('confirm-password', 'senha123');
+    fill('confirm-password', 'outrasenha');
+    fixture.detectChanges();
+    expect(page.querySelector('#confirm-password-error')).toBeNull();
+    expect(submitButton().disabled).toBe(false);
+  });
+
+  it('atualiza o estado da dica de data quando o campo é preenchido ou limpo', () => {
+    const input = page.querySelector<HTMLInputElement>('#birth-date')!;
+    const wrapper = input.closest('.date-field')!;
+    expect(input.type).toBe('date');
+    expect(wrapper.querySelector('.date-placeholder')?.textContent).toBe('Selecione a data');
+    expect(wrapper.classList.contains('date-field-empty')).toBe(true);
+
+    fill('birth-date', validFields['birth-date']);
+    fixture.detectChanges();
+    expect(wrapper.classList.contains('date-field-empty')).toBe(false);
+
+    fill('birth-date', '');
+    fixture.detectChanges();
+    expect(wrapper.classList.contains('date-field-empty')).toBe(true);
+  });
+
+  it.each(['', 'Estudo Angular'])(
+    'envia o DTO e volta ao login com descrição %j',
+    (description) => {
+      fillValidForm();
+      fill('description', description);
+      submit();
+      submit();
+
+      const request = http.expectOne({ method: 'POST', url: endpoint });
+      expect(request.request.body).toEqual({
+        user: { name: 'Ana', email: 'ana@example.com', password: 'senha123', description },
+        candidate: { cpf: '01234567890', lastName: 'Silva', birthDate: '2001-02-03' },
+      });
+      expect(submitButton().disabled).toBe(true);
+      expect(submitButton().textContent?.trim()).toBe('Cadastrando…');
+      expect(navigate).not.toHaveBeenCalled();
+
+      request.flush(null, { status: 201, statusText: 'Created' });
+      fixture.detectChanges();
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['/login']);
+      expect(page.querySelector<HTMLInputElement>('#password')?.value).toBe('');
+      expect(page.querySelector<HTMLInputElement>('#confirm-password')?.value).toBe('');
+    },
+  );
+
+  it('exibe o erro HTTP e permite reenviar sem perder os dados', () => {
+    fillValidForm();
     submit();
-    const request = http.expectOne({ method: 'POST', url: endpoint });
-    expect(request.request.body).toEqual({
-      user: { name: 'Ana', email: 'ana@example.com', password: 'senha123', description: '' },
-      candidate: { cpf: '12345678901', lastName: 'Silva', birthDate: '2001-02-03' },
-    });
-    expect(fixture.nativeElement.querySelector('button').disabled).toBe(true);
-
+    const request = http.expectOne(endpoint);
     request.flush(null, { status: 400, statusText: 'Bad Request' });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
       'Não foi possível concluir',
     );
+    expect(submitButton().disabled).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
 
     submit();
-    http.expectOne(endpoint).flush(null, { status: 201, statusText: 'Created' });
-    expect(navigate).toHaveBeenCalledWith(['/login']);
+    const retry = http.expectOne(endpoint);
+    expect(retry.request.body).toEqual(request.request.body);
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+    retry.flush(null, { status: 201, statusText: 'Created' });
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/login']);
+  });
+
+  it('exibe uma mensagem específica quando há falha de conexão', () => {
+    fillValidForm();
+    submit();
+    http.expectOne(endpoint).error(new ProgressEvent('error'));
+    fixture.detectChanges();
+
+    expect(page.querySelector('[role="alert"]')?.textContent).toBe(
+      'Não foi possível conectar ao servidor.',
+    );
+    expect(submitButton().disabled).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
