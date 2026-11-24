@@ -30,8 +30,7 @@ describe('Login', () => {
         { provide: AuthApi, useValue: { login } },
         { provide: AuthSession, useValue: { setToken } },
       ],
-    })
-      .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
@@ -64,10 +63,12 @@ describe('Login', () => {
   });
 
   function submitForm(): void {
-    page.querySelector('form')!.dispatchEvent(new Event('submit', {
-      bubbles: true,
-      cancelable: true,
-    }));
+    page.querySelector('form')!.dispatchEvent(
+      new Event('submit', {
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
   }
 
   it('exibe a validação de campos obrigatórios após uma tentativa de envio', async () => {
@@ -127,8 +128,9 @@ describe('Login', () => {
     response.complete();
     await fixture.whenStable();
 
-    expect(page.querySelector('[role="alert"]')?.textContent)
-      .toContain('Resposta de autenticação inválida.');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
+      'Resposta de autenticação inválida.',
+    );
     expect(setToken).not.toHaveBeenCalled();
     expect(submitButton.disabled).toBe(false);
   });
@@ -162,12 +164,8 @@ describe('Login', () => {
     expect(signupLink?.getAttribute('href')).toBe('/candidates/registration');
   });
 
-  it('exibe o aviso ao selecionar Sou empresa', async () => {
-    page.querySelector<HTMLButtonElement>('.signup button')!.click();
-    await fixture.whenStable();
-
-    expect(page.querySelector('[role="status"]')?.textContent)
-      .toContain('O cadastro de empresa ainda está indisponível.');
-    expect(login).not.toHaveBeenCalled();
+  it('oferece um link para o cadastro de empresa', () => {
+    const link = page.querySelector<HTMLAnchorElement>('a[href="/companies/registration"]');
+    expect(link?.textContent?.trim()).toBe('Sou empresa');
   });
 });
