@@ -6,13 +6,13 @@ import {
   Validators,
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthApi } from '../../data-access/auth-api';
 import { AuthSession } from '../../../../core/auth/auth-session';
 
 @Component({
-  imports: [ReactiveFormsModule, NgOptimizedImage],
+  imports: [ReactiveFormsModule, NgOptimizedImage, RouterLink],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
@@ -21,7 +21,6 @@ export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly authApi = inject(AuthApi);
   private readonly session = inject(AuthSession);
-  private readonly router = inject(Router);
 
   readonly loading = signal(false);
   readonly errorMessage = signal('');

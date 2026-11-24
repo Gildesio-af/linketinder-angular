@@ -8,4 +8,10 @@ export const routes: Routes = [
         .then(m => m.Login),
   },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
+  {
+    path: 'candidates/registration',
+    loadComponent: () =>
+      import('./features/candidates/pages/candidate-registration/candidate-registration')
+        .then(m => m.CandidateRegistration),
+  }
 ];

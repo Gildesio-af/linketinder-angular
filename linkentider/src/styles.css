@@ -140,6 +140,10 @@
     background-color: var(--strong-green);
 }
 
+form label {
+    color: var(--strong-green);
+}
+
 label:hover {
     cursor: pointer;
 }

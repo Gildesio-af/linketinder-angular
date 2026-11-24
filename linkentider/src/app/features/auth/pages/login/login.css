@@ -139,7 +139,11 @@ form button:disabled {
   border-inline-start: 1px solid var(--light-gray);
 }
 
-.signup button {
+.signup button,
+.signup a {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
   min-height: 2.75rem;
   padding: 0.375rem;
   border: 0;
@@ -150,7 +154,8 @@ form button:disabled {
   cursor: pointer;
 }
 
-.signup button:hover {
+.signup button:hover,
+.signup a:hover {
   text-decoration: underline;
 }
 

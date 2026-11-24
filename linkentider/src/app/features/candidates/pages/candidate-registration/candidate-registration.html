@@ -1,0 +1,166 @@
+<header class="user-reg-header">
+  <span class="div-logo div-user-logo">
+    <img ngSrc="logo.svg" width="24" height="23" alt="" priority />
+  </span>
+  <h1 class="title-font">Cadastro de candidato</h1>
+  <p class="description-m">Encontre as melhores empresas e vagas</p>
+</header>
+
+<main class="user-reg-card">
+  <form (submit)="register($event)" novalidate>
+    <div class="field-row">
+      <div class="field-group">
+        @let nameError = fieldError(registration.user.name());
+        <label for="name">Nome</label>
+        <input
+          id="name"
+          placeholder="Ex.: Ana"
+          class="reg-input"
+          type="text"
+          autocomplete="given-name"
+          [formField]="registration.user.name"
+          [attr.aria-invalid]="nameError ? 'true' : null"
+          [attr.aria-describedby]="nameError ? 'name-error' : null"
+        />
+        @if (nameError) {
+          <p class="field-error" id="name-error">{{ nameError }}</p>
+        }
+      </div>
+      <div class="field-group">
+        @let lastNameError = fieldError(registration.candidate.lastName());
+        <label for="last-name">Sobrenome</label>
+        <input
+          id="last-name"
+          placeholder="Ex.: Silva"
+          class="reg-input"
+          type="text"
+          autocomplete="family-name"
+          [formField]="registration.candidate.lastName"
+          [attr.aria-invalid]="lastNameError ? 'true' : null"
+          [attr.aria-describedby]="lastNameError ? 'last-name-error' : null"
+        />
+        @if (lastNameError) {
+          <p class="field-error" id="last-name-error">{{ lastNameError }}</p>
+        }
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        @let cpfError = fieldError(registration.candidate.cpf());
+        <label for="cpf">CPF</label>
+        <input
+          id="cpf"
+          placeholder="Digite apenas números"
+          class="reg-input"
+          type="text"
+          autocomplete="off"
+          inputmode="numeric"
+          [formField]="registration.candidate.cpf"
+          [attr.aria-invalid]="cpfError ? 'true' : null"
+          [attr.aria-describedby]="cpfError ? 'cpf-error' : null"
+        />
+        @if (cpfError) {
+          <p class="field-error" id="cpf-error">{{ cpfError }}</p>
+        }
+      </div>
+      <div class="field-group">
+        @let birthDateError = fieldError(registration.candidate.birthDate());
+        <label for="birth-date">Data de nascimento</label>
+        <div
+          class="date-field"
+          [class.date-field-empty]="!registration.candidate.birthDate().value()"
+        >
+          <input
+            id="birth-date"
+            class="reg-input"
+            type="date"
+            autocomplete="bday"
+            [formField]="registration.candidate.birthDate"
+            [attr.aria-invalid]="birthDateError ? 'true' : null"
+            [attr.aria-describedby]="birthDateError ? 'birth-date-error' : null"
+          />
+          <span class="date-placeholder" aria-hidden="true">Selecione a data</span>
+        </div>
+        @if (birthDateError) {
+          <p class="field-error" id="birth-date-error">{{ birthDateError }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="field-group">
+      @let emailError = fieldError(registration.user.email());
+      <label for="email">E-mail</label>
+      <input
+        id="email"
+        placeholder="Ex.: ana@email.com"
+        class="reg-input"
+        type="email"
+        autocomplete="email"
+        [formField]="registration.user.email"
+        [attr.aria-invalid]="emailError ? 'true' : null"
+        [attr.aria-describedby]="emailError ? 'email-error' : null"
+      />
+      @if (emailError) {
+        <p class="field-error" id="email-error">{{ emailError }}</p>
+      }
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        @let passwordError = fieldError(registration.user.password());
+        <label for="password">Senha</label>
+        <input
+          id="password"
+          placeholder="De 6 a 50 caracteres"
+          class="reg-input"
+          type="password"
+          autocomplete="new-password"
+          [formField]="registration.user.password"
+          [attr.aria-invalid]="passwordError ? 'true' : null"
+          [attr.aria-describedby]="passwordError ? 'password-error' : null"
+        />
+        @if (passwordError) {
+          <p class="field-error" id="password-error">{{ passwordError }}</p>
+        }
+      </div>
+      <div class="field-group">
+        @let confirmPasswordError = fieldError(registration.confirmPassword());
+        <label for="confirm-password">Confirme a senha</label>
+        <input
+          id="confirm-password"
+          placeholder="Repita sua senha"
+          class="reg-input"
+          type="password"
+          autocomplete="new-password"
+          [formField]="registration.confirmPassword"
+          [attr.aria-invalid]="confirmPasswordError ? 'true' : null"
+          [attr.aria-describedby]="confirmPasswordError ? 'confirm-password-error' : null"
+        />
+        @if (confirmPasswordError) {
+          <p class="field-error" id="confirm-password-error">{{ confirmPasswordError }}</p>
+        }
+      </div>
+    </div>
+    <div class="field-group">
+      <label for="description">Descrição de aprendizado (opcional)</label>
+      <textarea
+        id="description"
+        placeholder="Conte o que você está aprendendo e quais são seus objetivos"
+        class="reg-input"
+        rows="4"
+        [formField]="registration.user.description"
+      ></textarea>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="field-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button
+      class="btn-user-register label-font-m"
+      type="submit"
+      [disabled]="registration().invalid() || loading()"
+    >
+      {{ loading() ? 'Cadastrando…' : 'Cadastrar candidato' }}
+    </button>
+  </form>
+</main>

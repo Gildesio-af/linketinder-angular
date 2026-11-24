@@ -156,18 +156,18 @@ describe('Login', () => {
     expect(submitButton.disabled).toBe(true);
   });
 
-  it.each([
-    ['Sou candidato', 'O cadastro de candidato ainda está indisponível.'],
-    ['Sou empresa', 'O cadastro de empresa ainda está indisponível.'],
-  ])('exibe o aviso ao selecionar %s', async (label, message) => {
-    const signupButtons = [...page.querySelectorAll<HTMLButtonElement>('.signup button')];
-    expect(signupButtons.map(button => button.textContent?.trim()))
-      .toEqual(['Sou candidato', 'Sou empresa']);
+  it('oferece um link para o cadastro de candidato', () => {
+    const signupLink = page.querySelector<HTMLAnchorElement>('.signup a');
+    expect(signupLink?.textContent?.trim()).toBe('Sou candidato');
+    expect(signupLink?.getAttribute('href')).toBe('/candidates/registration');
+  });
 
-    signupButtons.find(button => button.textContent?.trim() === label)!.click();
+  it('exibe o aviso ao selecionar Sou empresa', async () => {
+    page.querySelector<HTMLButtonElement>('.signup button')!.click();
     await fixture.whenStable();
 
-    expect(page.querySelector('[role="status"]')?.textContent).toContain(message);
+    expect(page.querySelector('[role="status"]')?.textContent)
+      .toContain('O cadastro de empresa ainda está indisponível.');
     expect(login).not.toHaveBeenCalled();
   });
 });

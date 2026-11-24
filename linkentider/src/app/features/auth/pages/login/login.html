@@ -67,7 +67,7 @@
   <section class="signup" aria-labelledby="signup-heading">
     <h2 id="signup-heading">Ainda não tem conta?</h2>
     <ul>
-      <li><button type="button" (click)="signupMessage.set('O cadastro de candidato ainda está indisponível.')">Sou candidato</button></li>
+      <li><a routerLink="/candidates/registration">Sou candidato</a></li>
       <li><button type="button" (click)="signupMessage.set('O cadastro de empresa ainda está indisponível.')">Sou empresa</button></li>
     </ul>
     <p role="status">{{ signupMessage() }}</p>
