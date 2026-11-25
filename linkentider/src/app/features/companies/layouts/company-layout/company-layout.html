@@ -1,12 +1,14 @@
 <header class="company-header">
   <div class="logo">
-    <img src="assets/logo.svg" alt="Logo">
+    <span class="logo-icon">
+      <img ngSrc="logo.svg" alt="" width="24" height="23">
+    </span>
     <span>Linketinder</span>
   </div>
 
-  <nav>
-    <a routerLink="candidates"
-       routerLinkActive="active">
+  <nav aria-label="Navegação da empresa">
+    <a routerLink="/companies/candidates"
+       routerLinkActive="active" ariaCurrentWhenActive="page">
       Candidatos
     </a>
 
@@ -33,7 +35,25 @@
 </header>
 
 <main>
-  <router-outlet />
+  <h1>Candidatos disponíveis</h1>
+  <section class="candidates-panel" aria-label="Candidatos disponíveis">
+  @if (loadingCandidates()) {
+    <p role="status">Carregando candidatos...</p>
+  } @else if (candidatesError(); as message) {
+    <p role="alert">{{ message }}</p>
+  } @else {
+    @for (candidate of candidates(); track candidate.id) {
+      <app-candidate-card
+        [candidate]="candidate"
+        [liking]="pendingLikes().has(candidate.id)"
+        [errorMessage]="likeErrors()[candidate.id] ?? null"
+        (interest)="onInterest($event)"
+      />
+    } @empty {
+      <p>Nenhum candidato disponível no momento.</p>
+    }
+  }
+</section>
 </main>
 
 <footer>

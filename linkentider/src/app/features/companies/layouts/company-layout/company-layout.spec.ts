@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../../../app.routes';
 import { CompanyLayout } from './company-layout';
 
 describe('CompanyLayout', () => {
@@ -8,6 +11,7 @@ describe('CompanyLayout', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CompanyLayout],
+      providers: [provideRouter(routes)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CompanyLayout);
@@ -17,5 +21,20 @@ describe('CompanyLayout', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+});
+
+describe('Company candidate navigation', () => {
+  it('redirects the company area to candidates and renders the card', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/companies', CompanyLayout);
+
+    expect(TestBed.inject(Router).url).toBe('/companies/candidates');
+    expect(harness.routeNativeElement?.querySelector('app-candidate-card')?.textContent)
+      .toContain('Candidato #001');
+    expect(harness.routeNativeElement?.querySelector('a[aria-current="page"]')?.textContent)
+      .toContain('Candidatos');
   });
 });

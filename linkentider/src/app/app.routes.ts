@@ -20,4 +20,9 @@ export const routes: Routes = [
         (m) => m.CandidateRegistration,
       ),
   },
+  {
+    path: 'companies',
+    loadChildren: () =>
+      import('./features/companies/routes/company.routes').then((m) => m.COMPANY_ROUTES),
+  }
 ];

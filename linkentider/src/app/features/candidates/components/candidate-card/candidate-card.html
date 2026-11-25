@@ -1,0 +1,69 @@
+<article class="candidate-card">
+  <header class="candidate-header">
+    <div class="candidate-avatar">
+      <img
+        ngSrc="assets/user.svg"
+        alt=""
+        width="20"
+        height="20"
+      />
+    </div>
+
+    <h2>{{ candidate.displayName }}</h2>
+  </header>
+
+  <section>
+    <h3>Descrição</h3>
+
+    <p>
+      {{ candidate.description || 'Descrição não informada.' }}
+    </p>
+  </section>
+
+  @if (candidate.skills.length > 0) {
+    <ul class="candidate-skills" aria-label="Competências">
+      @for (skill of candidate.skills; track $index) {
+        <li>{{ skill }}</li>
+      }
+    </ul>
+  } @else {
+    <p>Competências não informadas.</p>
+  }
+
+  <div class="candidate-actions">
+    <button
+      type="button"
+      class="btn-interest"
+      [disabled]="candidate.liked || liking"
+      [attr.aria-busy]="liking"
+      (click)="demonstrateInterest()"
+    >
+      <img
+        ngSrc="assets/heart-outline.svg"
+        alt=""
+        width="24"
+        height="24"
+      />
+
+      @if (liking) {
+        Enviando interesse...
+      } @else if (candidate.liked) {
+        Interesse enviado!
+      } @else {
+        Demonstrar interesse
+      }
+    </button>
+
+    <span class="sr-only" role="status">
+      @if (candidate.liked) {
+        Interesse enviado para {{ candidate.displayName }}.
+      }
+    </span>
+
+    @if (errorMessage) {
+      <p class="error-message" role="alert">
+        {{ errorMessage }}
+      </p>
+    }
+  </div>
+</article>
