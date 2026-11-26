@@ -1,59 +1,30 @@
 <header class="company-header">
   <div class="logo">
     <span class="logo-icon">
-      <img ngSrc="logo.svg" alt="" width="24" height="23">
+      <img ngSrc="logo.svg" alt="" width="24" height="23" />
     </span>
     <span>Linketinder</span>
   </div>
 
   <nav aria-label="Navegação da empresa">
-    <a routerLink="/companies/candidates"
-       routerLinkActive="active" ariaCurrentWhenActive="page">
+    <a routerLink="/companies/candidates" routerLinkActive="active" ariaCurrentWhenActive="page">
       Candidatos
     </a>
 
-    <a routerLink="matches"
-       routerLinkActive="active">
-      Meus Matches
-    </a>
+    <a routerLink="matches" routerLinkActive="active"> Meus Matches </a>
 
-    <a routerLink="jobs/create"
-       routerLinkActive="active">
-      Criar Vaga
-    </a>
+    <a routerLink="jobs/create" routerLinkActive="active"> Criar Vaga </a>
 
-    <a routerLink="jobs"
-       routerLinkActive="active"
-       [routerLinkActiveOptions]="{ exact: true }">
+    <a routerLink="jobs" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Minhas Vagas
     </a>
 
-    <button type="button" (click)="logout()">
-      Sair
-    </button>
+    <button type="button" (click)="logout()">Sair</button>
   </nav>
 </header>
 
 <main>
-  <h1>Candidatos disponíveis</h1>
-  <section class="candidates-panel" aria-label="Candidatos disponíveis">
-  @if (loadingCandidates()) {
-    <p role="status">Carregando candidatos...</p>
-  } @else if (candidatesError(); as message) {
-    <p role="alert">{{ message }}</p>
-  } @else {
-    @for (candidate of candidates(); track candidate.id) {
-      <app-candidate-card
-        [candidate]="candidate"
-        [liking]="pendingLikes().has(candidate.id)"
-        [errorMessage]="likeErrors()[candidate.id] ?? null"
-        (interest)="onInterest($event)"
-      />
-    } @empty {
-      <p>Nenhum candidato disponível no momento.</p>
-    }
-  }
-</section>
+  <router-outlet />
 </main>
 
 <footer>

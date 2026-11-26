@@ -1,0 +1,37 @@
+<div class="candidates-workspace">
+  <aside class="skills-panel" aria-label="Distribuição de competências dos candidatos">
+    @if (loadingCandidates()) {
+      <p role="status">Carregando competências...</p>
+    } @else if (candidatesError()) {
+      <p>Competências indisponíveis no momento.</p>
+    } @else {
+      <app-skills-chart [skills]="skills()" />
+    }
+  </aside>
+
+  <section class="candidates-panel" aria-label="Candidatos disponíveis">
+    <div
+      class="candidates-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Lista rolável de candidatos"
+    >
+      @if (loadingCandidates()) {
+        <p role="status">Carregando candidatos...</p>
+      } @else if (candidatesError(); as message) {
+        <p role="alert">{{ message }}</p>
+      } @else {
+        @for (candidate of candidates(); track candidate.id) {
+          <app-candidate-card
+            [candidate]="candidate"
+            [liking]="pendingLikes().has(candidate.id)"
+            [errorMessage]="likeErrors()[candidate.id] ?? null"
+            (interest)="onInterest($event)"
+          />
+        } @empty {
+          <p>Nenhum candidato disponível no momento.</p>
+        }
+      }
+    </div>
+  </section>
+</div>

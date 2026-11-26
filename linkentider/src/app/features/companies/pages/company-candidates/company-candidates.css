@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.candidates-workspace {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+}
+.skills-panel {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 24px;
+  background: white;
+  border: 1px solid var(--light-gray);
+  border-radius: 16px;
+}
+.candidates-panel {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.candidates-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: min(680px, 70dvh);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 0;
+}
+.candidates-scroll:focus-visible {
+  outline: 3px solid var(--strong-green);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+@media (max-width: 800px) {
+  .candidates-workspace {
+    flex-direction: column;
+  }
+  .skills-panel {
+    padding: 16px;
+  }
+  .candidates-scroll {
+    max-height: 65dvh;
+  }
+}
