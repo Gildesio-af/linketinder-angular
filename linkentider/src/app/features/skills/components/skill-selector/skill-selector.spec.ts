@@ -184,4 +184,14 @@ describe('SkillSelector', () => {
     http.expectOne(`${base}/skills/skills/name/Angular`).flush(angular);
     expect(fixture.componentInstance.results()).toEqual([angular]);
   });
+  it('prevents adding skills already associated with the job', () => {
+    load();
+    fixture.componentRef.setInput('excludedIds', new Set([angular.id]));
+    fixture.detectChanges();
+    fixture.componentInstance.add(angular);
+    expect(fixture.componentInstance.selected()).toEqual([]);
+    const button = fixture.nativeElement.querySelector('button[aria-label="Adicionar Angular"]');
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toContain('Já vinculada');
+  });
 });

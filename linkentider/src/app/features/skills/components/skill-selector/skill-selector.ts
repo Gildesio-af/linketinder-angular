@@ -42,6 +42,7 @@ export class SkillSelector {
   readonly token = input.required<string>();
   readonly disabled = input(false);
   readonly lockedIds = input<ReadonlySet<string>>(new Set());
+  readonly excludedIds = input<ReadonlySet<string>>(new Set());
   readonly selected = model<readonly SkillSelection[]>([]);
   readonly selectedIds = computed(() => new Set(this.selected().map((skill) => skill.skillId)));
   readonly levels = SKILL_LEVELS;
@@ -166,7 +167,8 @@ export class SkillSelector {
   }
 
   add(skill: SkillResponseDto): void {
-    if (this.disabled() || this.selectedIds().has(skill.id)) return;
+    if (this.disabled() || this.selectedIds().has(skill.id) || this.excludedIds().has(skill.id))
+      return;
     this.selected.update((skills) => [
       ...skills,
       { skillId: skill.id, name: skill.name, level: '' },

@@ -40,15 +40,20 @@
     <ul class="skill-options" aria-label="Competências disponíveis">
       @for (skill of results(); track skill.id) {
         <li>
-          <span>{{ skill.name }}</span
-          ><button
+          <span>{{ skill.name }}</span><button
             class="secondary"
             type="button"
             (click)="add(skill)"
-            [disabled]="disabled() || selectedIds().has(skill.id)"
+            [disabled]="disabled() || selectedIds().has(skill.id) || excludedIds().has(skill.id)"
             [attr.aria-label]="'Adicionar ' + skill.name"
           >
-            {{ selectedIds().has(skill.id) ? 'Selecionada' : 'Adicionar' }}
+            {{
+              excludedIds().has(skill.id)
+                ? 'Já vinculada'
+                : selectedIds().has(skill.id)
+                  ? 'Selecionada'
+                  : 'Adicionar'
+            }}
           </button>
         </li>
       } @empty {
