@@ -1,0 +1,176 @@
+@let token = session.token();
+@let companyId = session.companyId();
+<header class="wizard-header">
+  <h1>Criar vaga</h1>
+  <ol class="steps" aria-label="Etapas de criação da vaga">
+    <li [attr.aria-current]="!createdJob() ? 'step' : null" [class.current]="!createdJob()">
+      <span>1</span> Dados da vaga
+    </li>
+    <li
+      [attr.aria-current]="createdJob() && !completed() ? 'step' : null"
+      [class.current]="createdJob() && !completed()"
+    >
+      <span>2</span> Competências
+    </li>
+  </ol>
+</header>
+<div class="wizard-content" tabindex="0" role="region" aria-label="Formulário de criação de vaga">
+  <section class="wizard-card fields">
+    <h2 #stepHeading tabindex="-1">
+      {{
+        completed()
+          ? 'Vaga criada com sucesso'
+          : createdJob()
+            ? 'Adicione as competências'
+            : 'Dados da vaga'
+      }}
+    </h2>
+    @if (!token || !companyId) {
+      <p class="error" role="alert">Entre com uma conta de empresa para criar uma vaga.</p>
+      <a class="button-link" routerLink="/login">Entrar</a>
+    } @else if (completed()) {
+      <p role="status">
+        Cadastro da vaga {{ createdJob()?.name }} concluído.
+      </p>
+      <div class="actions">
+        <button type="button" (click)="newJob()">Criar outra vaga</button>
+        <a class="button-link secondary" [routerLink]="['/companies', companyId, 'candidates']"
+          >Ver candidatos</a
+        >
+      </div>
+    } @else if (!createdJob()) {
+      <form id="job-details" (submit)="saveJob($event)" novalidate [attr.aria-busy]="savingJob()">
+        <fieldset class="fields" [disabled]="savingJob()">
+          <div class="field">
+            @let nameError = fieldError(details.name());
+            <label for="job-name">Nome da vaga *</label>
+            <input
+              id="job-name"
+              type="text"
+              [formField]="details.name"
+              autocomplete="off"
+              placeholder="Ex.: Desenvolvedor Angular"
+              [attr.aria-invalid]="nameError ? 'true' : null"
+              [attr.aria-describedby]="nameError ? 'job-name-error' : 'job-name-hint'"
+            />
+            <p class="hint" id="job-name-hint">Até 100 caracteres.</p>
+            @if (nameError) {
+              <p class="error" id="job-name-error">{{ nameError }}</p>
+            }
+          </div>
+          <div class="field">
+            @let descriptionError = fieldError(details.description());
+            <label for="job-description">Descrição *</label>
+            <textarea
+              id="job-description"
+              rows="5"
+              [formField]="details.description"
+              placeholder="Descreva as atividades e os requisitos da vaga."
+              [attr.aria-invalid]="descriptionError ? 'true' : null"
+              [attr.aria-describedby]="descriptionError ? 'job-description-error' : null"
+            ></textarea>
+            @if (descriptionError) {
+              <p class="error" id="job-description-error">{{ descriptionError }}</p>
+            }
+          </div>
+          <div class="field">
+            @let addressError = fieldError(details.addressId());
+            <label for="job-address">Endereço da vaga *</label>
+            <select
+              id="job-address"
+              [formField]="details.addressId"
+              [attr.aria-invalid]="addressError ? 'true' : null"
+              [attr.aria-describedby]="addressError ? 'job-address-error' : null"
+            >
+              <option value="">Selecione um endereço</option>
+              @for (address of addressOptions(); track address.id) {
+                <option [value]="address.id">{{ address.label }}</option>
+              }
+            </select>
+            @if (addressError) {
+              <p class="error" id="job-address-error">{{ addressError }}</p>
+            }
+          </div>
+          @if (loadingAddresses()) {
+            <p role="status">Carregando endereços...</p>
+          } @else if (addressesError(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+            <button class="secondary" type="button" (click)="retryAddresses()">
+              Tentar carregar endereços novamente
+            </button>
+          } @else if (addresses().length === 0) {
+            <p role="status">Sua empresa ainda não tem endereços. Cadastre um abaixo.</p>
+          }
+          @if (!showAddressForm()) {
+            <button
+              class="secondary"
+              type="button"
+              (click)="showAddressForm.set(true)"
+              [disabled]="loadingAddresses()"
+            >
+              Cadastrar novo endereço
+            </button>
+          }
+        </fieldset>
+      </form>
+      @if (showAddressForm()) {
+        <div class="address-panel">
+          <app-address-create
+            [userId]="companyId"
+            [token]="token"
+            (created)="addressCreated($event)"
+            (cancelled)="showAddressForm.set(false)"
+          />
+        </div>
+      }
+      @if (jobError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <button
+        type="submit"
+        form="job-details"
+        [disabled]="details().invalid() || savingJob() || showAddressForm() || loadingAddresses()"
+      >
+        {{ savingJob() ? 'Avançando...' : 'Continuar' }}
+      </button>
+    } @else {
+      <p class="hint">
+        Selecione as competências para <strong>{{ createdJob()?.name }}</strong> e informe seus níveis,
+        ou conclua sem competências.
+      </p>
+      <app-skill-selector
+        [token]="token"
+        [(selected)]="selectedSkills"
+        [disabled]="savingSkills()"
+        [lockedIds]="savedSkillIds()"
+        (busyChange)="creatingSkill.set($event)"
+      />
+      @if (invalidLevels()) {
+        <p class="hint">Selecione o nível de todas as competências antes de concluir.</p>
+      }
+      @if (skillsError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      @if (savingSkills()) {
+        <p role="status">
+          Concluindo cadastro...
+        </p>
+      }
+      <button
+        type="button"
+        (click)="finish()"
+        [disabled]="savingSkills() || creatingSkill() || invalidLevels()"
+      >
+        {{
+          savingSkills()
+            ? 'Concluindo cadastro...'
+            : skillsError()
+              ? 'Tentar concluir novamente'
+              : selectedSkills().length
+                ? 'Concluir cadastro'
+                : 'Concluir sem competências'
+        }}
+      </button>
+    }
+  </section>
+</div>

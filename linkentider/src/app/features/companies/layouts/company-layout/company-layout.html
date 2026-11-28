@@ -7,13 +7,23 @@
   </div>
 
   <nav aria-label="Navegação da empresa">
-    <a [routerLink]="companyId() ? ['/companies', companyId(), 'candidates'] : ['/companies/candidates']" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <a
+      [routerLink]="
+        companyId() ? ['/companies', companyId(), 'candidates'] : ['/companies/candidates']
+      "
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
       Candidatos
     </a>
 
-    <a routerLink="/companies/matches" routerLinkActive="active" ariaCurrentWhenActive="page"> Meus Matches </a>
+    <a routerLink="/companies/matches" routerLinkActive="active" ariaCurrentWhenActive="page">
+      Meus Matches
+    </a>
 
-    <a routerLink="jobs/create" routerLinkActive="active"> Criar Vaga </a>
+    <a routerLink="/companies/jobs/create" routerLinkActive="active" ariaCurrentWhenActive="page">
+      Criar Vaga
+    </a>
 
     <a routerLink="jobs" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Minhas Vagas
