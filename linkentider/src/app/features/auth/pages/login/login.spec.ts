@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthSession } from '../../../../core/auth/auth-session';
@@ -17,6 +17,7 @@ describe('Login', () => {
   let submitButton: HTMLButtonElement;
   const login = vi.fn<AuthApi['login']>();
   const setToken = vi.fn<AuthSession['setToken']>();
+  const makeToken = (role = 'ROLE_COMPANY') => `header.${btoa(JSON.stringify({ sub: 'company-1', role }))}.signature`;
   const credentials = { email: 'candidato@example.com', password: 'senha-teste' };
 
   beforeEach(async () => {
@@ -32,6 +33,7 @@ describe('Login', () => {
       ],
     }).compileComponents();
 
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
     await fixture.whenStable();
@@ -106,11 +108,12 @@ describe('Login', () => {
       submitForm();
       expect(login).toHaveBeenCalledTimes(1);
 
-      response.next({ token: 'token-de-teste' });
+      response.next({ token: makeToken() });
       response.complete();
       await fixture.whenStable();
 
-      expect(setToken).toHaveBeenCalledExactlyOnceWith('token-de-teste');
+      expect(setToken).toHaveBeenCalledExactlyOnceWith(makeToken());
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledExactlyOnceWith(['/companies', 'company-1', 'candidates']);
       expect(component.form.controls.password.value).toBe('');
       expect(submitButton.textContent).toContain('Entrar');
       expect(submitButton.disabled).toBe(true);
@@ -120,11 +123,11 @@ describe('Login', () => {
     }
   });
 
-  it('exibe erro quando a resposta retorna um token vazio', async () => {
+  it.each(['', 'invalid-token', 'header.e30.signature'])('exibe erro para token inválido %s', async (token) => {
     component.form.setValue(credentials);
     submitForm();
 
-    response.next({ token: '' });
+    response.next({ token });
     response.complete();
     await fixture.whenStable();
 
@@ -133,6 +136,16 @@ describe('Login', () => {
     );
     expect(setToken).not.toHaveBeenCalled();
     expect(submitButton.disabled).toBe(false);
+  });
+
+  it('mantém outras roles sem redirecionamento para a empresa', async () => {
+    component.form.setValue(credentials);
+    submitForm();
+    response.next({ token: makeToken('ROLE_CANDIDATE') });
+    response.complete();
+    await fixture.whenStable();
+    expect(setToken).toHaveBeenCalledWith(makeToken('ROLE_CANDIDATE'));
+    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
   });
 
   it.each([

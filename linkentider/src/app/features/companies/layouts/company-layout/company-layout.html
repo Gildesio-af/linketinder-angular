@@ -7,7 +7,7 @@
   </div>
 
   <nav aria-label="Navegação da empresa">
-    <a routerLink="/companies/candidates" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <a [routerLink]="companyId() ? ['/companies', companyId(), 'candidates'] : ['/companies/candidates']" routerLinkActive="active" ariaCurrentWhenActive="page">
       Candidatos
     </a>
 

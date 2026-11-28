@@ -6,10 +6,11 @@ import {
   Validators,
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthApi } from '../../data-access/auth-api';
 import { AuthSession } from '../../../../core/auth/auth-session';
+import { readTokenPayload } from '../../../../core/auth/token-payload';
 
 @Component({
   imports: [ReactiveFormsModule, NgOptimizedImage, RouterLink],
@@ -21,6 +22,7 @@ export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly authApi = inject(AuthApi);
   private readonly session = inject(AuthSession);
+  private readonly router = inject(Router);
 
   readonly loading = signal(false);
   readonly errorMessage = signal('');
@@ -45,14 +47,17 @@ export class Login {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: ({ token }) => {
-          if (!token) {
+          const payload = token ? readTokenPayload(token) : null;
+          if (!payload) {
             this.errorMessage.set('Resposta de autenticação inválida.');
             return;
           }
 
           this.session.setToken(token);
           this.form.controls.password.reset();
-          alert('Login realizado com sucesso! token:' + token);
+          if (payload.role === 'ROLE_COMPANY') {
+            void this.router.navigate(['/companies', payload.sub, 'candidates']);
+          }
         },
         error: (error: HttpErrorResponse) => {
           this.errorMessage.set(

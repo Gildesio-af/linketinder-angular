@@ -55,4 +55,15 @@ describe('AuthSession', () => {
     expect(session.getToken()).toBeNull();
     expect(session.isAuthenticated()).toBe(false);
   });
+
+  it('deriva a empresa do subject apenas para ROLE_COMPANY e limpa ao sair', () => {
+    const session = TestBed.inject(AuthSession);
+    const companyToken = `header.${btoa(JSON.stringify({ sub: 'company-1', role: 'ROLE_COMPANY' }))}.signature`;
+    session.setToken(companyToken);
+    expect(session.companyId()).toBe('company-1');
+    session.clearSession();
+    expect(session.companyId()).toBeNull();
+    session.setToken(`header.${btoa(JSON.stringify({ sub: 'candidate-1', role: 'ROLE_CANDIDATE' }))}.signature`);
+    expect(session.companyId()).toBeNull();
+  });
 });

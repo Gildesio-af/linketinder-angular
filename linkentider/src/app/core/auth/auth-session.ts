@@ -1,4 +1,5 @@
 import { Service, computed, signal } from '@angular/core';
+import { readTokenPayload } from './token-payload';
 
 @Service()
 export class AuthSession {
@@ -9,6 +10,14 @@ export class AuthSession {
   );
 
   readonly token = this.tokenState.asReadonly();
+  readonly payload = computed(() => {
+    const token = this.tokenState();
+    return token ? readTokenPayload(token) : null;
+  });
+  readonly companyId = computed(() => {
+    const payload = this.payload();
+    return payload?.role === 'ROLE_COMPANY' ? payload.sub : null;
+  });
 
   readonly isAuthenticated = computed(
     () => !!this.tokenState()

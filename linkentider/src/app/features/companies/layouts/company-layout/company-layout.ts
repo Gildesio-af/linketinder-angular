@@ -11,6 +11,7 @@ import { AuthSession } from '../../../../core/auth/auth-session';
 })
 export class CompanyLayout {
   private readonly session = inject(AuthSession);
+  readonly companyId = this.session.companyId;
   private readonly router = inject(Router);
 
   logout(): void {
