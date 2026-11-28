@@ -1,0 +1,145 @@
+:host {
+  display: block;
+  max-width: 900px;
+  margin-inline: auto;
+}
+.profile-page {
+  display: grid;
+  gap: 20px;
+}
+.profile-header h1 {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+}
+.profile-header p,
+.company-data dt {
+  color: #3c4a42;
+}
+.profile-card {
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid #d6e2dc;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 4px 16px #143d2410;
+}
+.company-avatar {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--strong-green);
+}
+.company-data {
+  display: grid;
+  gap: 16px;
+}
+.company-data div {
+  display: grid;
+  gap: 5px;
+}
+.company-data dd {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.addresses {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.editable-addresses li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #d6e2dc;
+  border-radius: 8px;
+}
+.editable-addresses span {
+  overflow-wrap: anywhere;
+}
+.address-management {
+  display: grid;
+  gap: 12px;
+}
+.address-panel {
+  padding: 16px;
+  border: 1px solid #d6e2dc;
+  border-radius: 10px;
+  background: #f8faf9;
+}
+.fields {
+  gap: 18px;
+}
+.field {
+  display: grid;
+  gap: 8px;
+}
+label {
+  font-weight: 600;
+}
+input,
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #737d79;
+  border-radius: 8px;
+  font: inherit;
+}
+textarea {
+  resize: vertical;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+button {
+  padding: 12px 18px;
+  border: 1px solid var(--strong-green);
+  border-radius: 8px;
+  background: var(--strong-green);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.secondary {
+  background: white;
+  color: var(--strong-green);
+}
+button.danger {
+  background: #b42318;
+  border-color: #b42318;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.error {
+  color: #b42318;
+  line-height: 1.5;
+}
+.notice {
+  color: var(--strong-green);
+}
+@media (max-width: 600px) {
+  .profile-card {
+    padding: 18px;
+  }
+  .editable-addresses li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

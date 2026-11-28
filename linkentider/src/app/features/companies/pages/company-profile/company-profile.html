@@ -1,0 +1,165 @@
+<section class="profile-page" aria-labelledby="profile-title">
+  <header class="profile-header">
+    <div>
+      <h1 #heading id="profile-title" tabindex="-1">Perfil da empresa</h1>
+      <p>Confira e atualize as informações da sua empresa.</p>
+    </div>
+  </header>
+  @if (loading()) {
+    <p role="status">Carregando dados da empresa...</p>
+  } @else if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+    <button type="button" (click)="load()">Tentar novamente</button>
+  } @else if (profile(); as company) {
+    @if (!editing()) {
+      <section class="profile-card">
+        <div class="company-avatar" aria-hidden="true">
+          <img src="assets/company.svg" alt="" width="32" height="32" />
+        </div>
+        <dl class="company-data">
+          <div>
+            <dt>Nome</dt>
+            <dd>{{ company.name }}</dd>
+          </div>
+          <div>
+            <dt>E-mail</dt>
+            <dd>{{ company.email }}</dd>
+          </div>
+          <div>
+            <dt>CNPJ</dt>
+            <dd>{{ company.cnpj }}</dd>
+          </div>
+          <div>
+            <dt>Descrição</dt>
+            <dd>{{ company.description }}</dd>
+          </div>
+        </dl>
+        <h2>Endereços</h2>
+        @if (company.addresses.length) {
+          <ul class="addresses">
+            @for (address of company.addresses; track address.id) {
+              <li>
+                {{ address.street }}, {{ address.number }} — {{ address.city }} /
+                {{ address.state }}
+              </li>
+            }
+          </ul>
+        } @else {
+          <p>Nenhum endereço cadastrado.</p>
+        }
+        <div class="actions">
+          <button type="button" (click)="beginEdit()">Editar dados</button>
+          <button type="button" class="danger" (click)="confirmDelete()">Excluir conta</button>
+        </div>
+      </section>
+    } @else {
+      <form
+        class="profile-card fields"
+        (submit)="save($event)"
+        novalidate
+        [attr.aria-busy]="saving()"
+      >
+        <div class="field">
+          @let nameError = fieldError(details.name());
+          <label for="company-name">Nome</label>
+          <input
+            id="company-name"
+            [formField]="details.name"
+            autocomplete="organization"
+            [attr.aria-invalid]="!!nameError"
+          />
+          @if (nameError) {
+            <p class="error">{{ nameError }}</p>
+          }
+        </div>
+        <div class="field">
+          @let emailError = fieldError(details.email());
+          <label for="company-email">E-mail</label>
+          <input
+            id="company-email"
+            type="email"
+            [formField]="details.email"
+            autocomplete="email"
+            [attr.aria-invalid]="!!emailError"
+          />
+          @if (emailError) {
+            <p class="error">{{ emailError }}</p>
+          }
+        </div>
+        <div class="field">
+          @let cnpjError = fieldError(details.cnpj());
+          <label for="company-cnpj">CNPJ</label>
+          <input id="company-cnpj" [formField]="details.cnpj" [attr.aria-invalid]="!!cnpjError" />
+          @if (cnpjError) {
+            <p class="error">{{ cnpjError }}</p>
+          }
+        </div>
+        <div class="field">
+          @let descriptionError = fieldError(details.description());
+          <label for="company-description">Descrição</label>
+          <textarea
+            id="company-description"
+            rows="5"
+            [formField]="details.description"
+            [attr.aria-invalid]="!!descriptionError"
+          ></textarea>
+          @if (descriptionError) {
+            <p class="error">{{ descriptionError }}</p>
+          }
+        </div>
+        <section class="address-management" aria-labelledby="company-addresses-title">
+          <div class="section-heading">
+            <h2 id="company-addresses-title">Endereços</h2>
+            <button type="button" class="secondary" (click)="newAddress()">Criar endereço</button>
+          </div>
+          @if (company.addresses.length) {
+            <ul class="addresses editable-addresses">
+              @for (address of company.addresses; track address.id) {
+                <li>
+                  <span
+                    >{{ address.street }}, {{ address.number }} — {{ address.city }} /
+                    {{ address.state }}</span
+                  >
+                  <button type="button" class="secondary" (click)="editAddress(address)">
+                    Editar endereço
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>Nenhum endereço cadastrado.</p>
+          }
+          @if (showingAddressForm(); as visible) {
+            @if (session.companyId(); as companyId) {
+              @if (session.token(); as token) {
+                <div class="address-panel">
+                  <app-address-create
+                    [userId]="companyId"
+                    [token]="token"
+                    [editingAddress]="editingAddress()"
+                    (created)="addressSaved($event)"
+                    (cancelled)="showingAddressForm.set(false)"
+                  />
+                </div>
+              }
+            }
+          }
+        </section>
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        <div class="actions">
+          <button type="submit" [disabled]="details().invalid() || saving()">
+            {{ saving() ? 'Salvando...' : 'Salvar alterações' }}
+          </button>
+          <button type="button" class="secondary" (click)="cancelEdit()" [disabled]="saving()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    }
+  }
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+</section>

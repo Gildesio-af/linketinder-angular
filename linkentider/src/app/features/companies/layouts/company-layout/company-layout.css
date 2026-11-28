@@ -89,3 +89,17 @@ footer {
   background: var(--strong-green);
   flex-shrink: 0;
 }
+
+.company-profile-link {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--strong-green);
+}
+
+.company-profile-link img {
+  filter: brightness(0) invert(1);
+}

@@ -8,6 +8,11 @@ export const COMPANY_ROUTES: Routes = [
     children: [
       { path: '', redirectTo: 'candidates', pathMatch: 'full' },
       {
+        path: 'jobs',
+        loadComponent: () =>
+          import('../../jobs/pages/company-jobs/company-jobs').then((m) => m.CompanyJobs),
+      },
+      {
         path: 'jobs/create',
         loadComponent: () =>
           import('../../jobs/pages/job-create/job-create').then((m) => m.JobCreate),
@@ -18,6 +23,11 @@ export const COMPANY_ROUTES: Routes = [
           import('../../matches/pages/company-matches/company-matches').then(
             (m) => m.CompanyMatches,
           ),
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('../pages/company-profile/company-profile').then((m) => m.CompanyProfile),
       },
       {
         path: ':companyId/candidates',

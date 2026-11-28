@@ -25,8 +25,23 @@
       Criar Vaga
     </a>
 
-    <a routerLink="jobs" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <a
+      routerLink="/companies/jobs"
+      ariaCurrentWhenActive="page"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
       Minhas Vagas
+    </a>
+
+    <a
+      class="company-profile-link"
+      routerLink="/companies/profile"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      aria-label="Perfil da empresa"
+    >
+      <img src="assets/company.svg" alt="" width="22" height="22" />
     </a>
 
     <button type="button" (click)="logout()">Sair</button>
