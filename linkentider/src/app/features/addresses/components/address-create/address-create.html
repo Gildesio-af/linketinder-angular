@@ -1,0 +1,72 @@
+<form (submit)="save($event)" novalidate [attr.aria-busy]="saving()">
+  <h3>Novo endereço da empresa</h3>
+  <p class="hint">Cidade, estado e país são obrigatórios.</p>
+  <fieldset class="fields" [disabled]="saving()">
+    <div class="field-row">
+      @for (field of fields; track field.key) {
+        <div class="field">
+          @let message = fieldError(address[field.key]());
+          <label [for]="'address-' + field.key"
+            >{{ field.label }}{{ field.required ? ' *' : ' (opcional)' }}</label
+          >
+          <input
+            [id]="'address-' + field.key"
+            type="text"
+            [autocomplete]="field.autocomplete"
+            [formField]="address[field.key]"
+            [attr.aria-invalid]="message ? 'true' : null"
+            [attr.aria-describedby]="message ? 'address-' + field.key + '-error' : null"
+          />
+          @if (message) {
+            <p class="error" [id]="'address-' + field.key + '-error'">{{ message }}</p>
+          }
+        </div>
+      }
+      <div class="field">
+        @let countryError = fieldError(address.countryId());
+        <label for="address-country">País *</label>
+        <select
+          id="address-country"
+          autocomplete="country"
+          [formField]="address.countryId"
+          [attr.aria-invalid]="countryError ? 'true' : null"
+          [attr.aria-describedby]="countryError ? 'address-country-error' : null"
+        >
+          <option value="">Selecione o país</option>
+          @for (country of countries(); track country.id) {
+            <option [value]="country.id">{{ country.name }} ({{ country.code }})</option>
+          }
+        </select>
+        @if (countryError) {
+          <p class="error" id="address-country-error">{{ countryError }}</p>
+        }
+      </div>
+    </div>
+  </fieldset>
+  @if (loadingCountries()) {
+    <p role="status">Carregando países...</p>
+  } @else if (countriesError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+    <button class="secondary" type="button" (click)="retryCountries()">
+      Tentar carregar países novamente
+    </button>
+  } @else if (countries().length === 0) {
+    <p role="status">Nenhum país disponível para cadastro.</p>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  <div class="actions">
+    <button
+      type="submit"
+      [disabled]="
+        address().invalid() || saving() || loadingCountries() || countriesError() !== null
+      "
+    >
+      {{ saving() ? 'Salvando endereço...' : 'Salvar endereço' }}
+    </button>
+    <button class="secondary" type="button" [disabled]="saving()" (click)="cancelled.emit()">
+      Cancelar novo endereço
+    </button>
+  </div>
+</form>

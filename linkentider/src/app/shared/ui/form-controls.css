@@ -1,0 +1,101 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+form,
+.fields,
+.field {
+  display: grid;
+  gap: 8px;
+}
+form,
+.fields {
+  gap: 18px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+label,
+legend {
+  font-weight: 600;
+  color: var(--dark-font);
+}
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #737d79;
+  border-radius: 8px;
+  background: white;
+  color: var(--dark-font);
+  font: inherit;
+}
+textarea {
+  resize: vertical;
+}
+button,
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid var(--strong-green);
+  border-radius: 8px;
+  background: var(--strong-green);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+button.secondary,
+.button-link.secondary {
+  background: white;
+  color: var(--strong-green);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #006c49;
+  outline-offset: 3px;
+}
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: #b42318;
+}
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.error {
+  color: #b42318;
+  line-height: 1.5;
+}
+.hint {
+  color: #3c4a42;
+  line-height: 1.5;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}
