@@ -2,8 +2,9 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
-  Input,
-  OnChanges,
+  input,
+  computed,
+  effect,
   OnDestroy,
   ViewChild,
 } from '@angular/core';
@@ -12,15 +13,21 @@ import type { SkillCount } from '../../models/skill-count';
 
 @Component({
   selector: 'app-skills-chart',
-  standalone: true,
   templateUrl: './skills-chart.html',
   styleUrl: './skills-chart.css',
 })
 export class SkillsChart
-  implements AfterViewInit, OnChanges, OnDestroy
+  implements AfterViewInit, OnDestroy
 {
-  @Input({ required: true })
-  skills: readonly SkillCount[] = [];
+  readonly skills = input.required<readonly SkillCount[]>();
+  readonly chartHeight = computed(() => Math.max(280, this.skills().length * 48 + 40));
+
+  constructor() {
+    effect(() => {
+      this.skills();
+      this.updateChart();
+    });
+  }
 
   @ViewChild('chartCanvas')
   private chartCanvas!: ElementRef<HTMLCanvasElement>;
@@ -46,12 +53,13 @@ export class SkillsChart
             data: [],
             backgroundColor: this.colors,
             borderRadius: 6,
-            borderSkipped: 'bottom',
-            maxBarThickness: 80,
+            borderSkipped: 'start',
+            barThickness: 24,
           },
         ],
       },
       options: {
+        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
@@ -64,35 +72,37 @@ export class SkillsChart
         },
         scales: {
           x: {
-            grid: { display: false },
+            beginAtZero: true,
+            grid: { color: '#E5E7EB' },
             border: { display: false },
             ticks: {
+              precision: 0,
               color: '#4B5563',
               font: {
                 family: 'Inter, sans-serif',
-                size: 15,
+                size: 12,
                 weight: 600,
               },
             },
           },
           y: {
-            beginAtZero: true,
             border: { display: false },
-            grid: { color: '#6B7280' },
+            grid: { display: false },
             ticks: {
-              precision: 0,
-              color: '#6B7280',
-              padding: 8,
+              autoSkip: false,
+              color: '#4B5563',
+              padding: 12,
+              font: {
+                family: 'Inter, sans-serif',
+                size: 12,
+                weight: 600,
+              },
             },
           },
         },
       },
     });
 
-    this.updateChart();
-  }
-
-  ngOnChanges(): void {
     this.updateChart();
   }
 
@@ -103,8 +113,8 @@ export class SkillsChart
   private updateChart(): void {
     if (!this.chart) return;
 
-    this.chart.data.labels = this.skills.map(skill => skill.name);
-    this.chart.data.datasets[0].data = this.skills.map(
+    this.chart.data.labels = this.skills().map(skill => skill.name);
+    this.chart.data.datasets[0].data = this.skills().map(
       skill => skill.count,
     );
 

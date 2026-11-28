@@ -10,7 +10,6 @@
 .chart-container {
   position: relative;
   width: 100%;
-  height: 400px;
 }
 
 .visually-hidden {
@@ -23,10 +22,4 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-@media (max-width: 600px) {
-  .chart-container {
-    height: 280px;
-  }
 }

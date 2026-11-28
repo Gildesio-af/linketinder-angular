@@ -2,10 +2,10 @@
   <h2 class="title-font">Visão de Competências</h2>
 
   <p class="description-m">
-    Distribuição das principais skills procuradas na sua base de talentos.
+    Quantidade de candidatos por competência exigida nas vagas da empresa.
   </p>
 
-  <div class="chart-container" [hidden]="skills.length === 0">
+  <div class="chart-container" [style.height.px]="chartHeight()" [hidden]="skills().length === 0">
     <canvas
       #chartCanvas
       role="img"
@@ -13,11 +13,11 @@
     ></canvas>
   </div>
 
-  @if (skills.length === 0) {
-    <p role="status">Nenhuma competência disponível para exibir.</p>
+  @if (skills().length === 0) {
+    <p role="status">Nenhuma competência encontrada nas vagas da empresa.</p>
   } @else {
     <ul class="visually-hidden">
-      @for (skill of skills; track skill.name) {
+      @for (skill of skills(); track skill.id ?? skill.name) {
         <li>{{ skill.name }}: {{ skill.count }} candidatos</li>
       }
     </ul>
