@@ -84,6 +84,10 @@ p {
   cursor: pointer;
 }
 
+.btn-remove-interest {
+  background: #b42318;
+}
+
 .btn-interest:disabled {
   opacity: 0.65;
   cursor: default;
