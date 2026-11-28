@@ -1,0 +1,129 @@
+<section aria-labelledby="jobs-title">
+  <div class="intro">
+    <h1 id="jobs-title" class="title-font">Oportunidades disponíveis</h1>
+    <p class="description-m">
+      Descubra vagas alinhadas ao seu perfil. A identidade das empresas permanece confidencial até
+      que haja interesse mútuo, garantindo avaliações baseadas em competência técnica.
+    </p>
+  </div>
+  <nav class="filters" aria-label="Filtrar vagas">
+    <button
+      type="button"
+      [class.selected]="!recommended()"
+      [attr.aria-pressed]="!recommended()"
+      (click)="recommended.set(false)"
+    >
+      Todas
+    </button>
+    <button
+      type="button"
+      [class.selected]="recommended()"
+      [attr.aria-pressed]="recommended()"
+      (click)="recommended.set(true)"
+    >
+      Recomendadas
+    </button>
+  </nav>
+  @if (loading()) {
+    <p role="status">Carregando vagas…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button type="button" (click)="reload()">Tentar novamente</button>
+  } @else {
+    @if (skillsError()) {
+      <p role="alert">{{ skillsError() }}</p>
+      <button type="button" [disabled]="pending().size > 0" (click)="reload()">Recarregar</button>
+    }
+    @if (recommended() && skillsError()) {
+      <p>As recomendações dependem das suas competências.</p>
+    } @else {
+      <div class="jobs-grid">
+        @for (job of visibleJobs(); track job.id) {
+          <article>
+            <div class="job-heading">
+              <h2>{{ job.name }}</h2>
+              <p class="job-location">
+                <svg
+                  class="location-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span>
+                  {{
+                    job.addressId
+                      ? (locations().get(job.addressId) ?? 'Carregando localização…')
+                      : 'Localização não informada'
+                  }}
+                </span>
+              </p>
+            </div>
+            <p class="description">{{ job.description }}</p>
+            <ul aria-label="Competências da vaga">
+              @for (skill of job.skills; track skill.skillId) {
+                <li>{{ skill.skillName }}</li>
+              }
+            </ul>
+            <button
+              class="like"
+              type="button"
+              [attr.aria-label]="(likedIds().has(job.id) ? 'Descurtir ' : 'Curtir ') + job.name"
+              [attr.aria-pressed]="likedIds().has(job.id)"
+              [disabled]="pending().has(job.id)"
+              (click)="toggleLike(job.id)"
+            >
+              <svg
+                class="heart-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                @if (likedIds().has(job.id)) {
+                  <path d="m12 4-2 5 4 3-3 4 1 5" />
+                  <path
+                    d="M8.5 3.5C5.1 2.2 2 4.5 2 8c0 4.5 5.7 9.1 10 13 4.3-3.9 10-8.5 10-13 0-3.5-3.1-5.8-6.5-4.5"
+                  />
+                } @else {
+                  <path
+                    d="M20.8 4.6a5.5 5.5 0 0 0-7.7 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.7 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
+                  />
+                }
+              </svg>
+              <span>{{
+                pending().has(job.id)
+                  ? 'Salvando…'
+                  : likedIds().has(job.id)
+                    ? 'Descurtir'
+                    : 'Curtir vaga'
+              }}</span>
+            </button>
+            @if (likeErrors()[job.id]) {
+              <p role="alert">{{ likeErrors()[job.id] }}</p>
+            }
+          </article>
+        } @empty {
+          <p role="status">
+            {{
+              recommended()
+                ? 'Nenhuma vaga com competências em comum com seu perfil.'
+                : 'Nenhuma vaga disponível no momento.'
+            }}
+          </p>
+        }
+      </div>
+    }
+  }
+</section>

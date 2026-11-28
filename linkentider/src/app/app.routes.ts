@@ -21,8 +21,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'candidates',
+    loadChildren: () =>
+      import('./features/candidates/routes/candidate.routes').then((m) => m.CANDIDATE_ROUTES),
+  },
+  {
     path: 'companies',
     loadChildren: () =>
       import('./features/companies/routes/company.routes').then((m) => m.COMPANY_ROUTES),
-  }
+  },
 ];
