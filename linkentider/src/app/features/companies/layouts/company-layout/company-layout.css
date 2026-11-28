@@ -1,12 +1,17 @@
 :host {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--light-bg);
   color: var(--dark-font);
   font-family: Arial, sans-serif;
 }
 .company-header {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -52,12 +57,15 @@ button:focus-visible {
   outline-offset: 4px;
 }
 main {
+  min-height: 0;
+  overflow-y: auto;
   width: 100%;
   margin-inline: auto;
   padding: 32px 24px;
   flex: 1;
 }
 footer {
+  flex-shrink: 0;
   padding: 24px;
   text-align: center;
   line-height: 1.5;

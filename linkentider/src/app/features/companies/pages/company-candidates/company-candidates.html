@@ -1,5 +1,5 @@
 <div class="candidates-workspace">
-  <aside class="skills-panel" aria-label="Candidatos por competência exigida nas vagas">
+  <aside class="skills-panel" tabindex="0" aria-label="Candidatos por competência exigida nas vagas">
     @if (loadingSkills()) {
       <p role="status">Carregando competências...</p>
     } @else if (skillsError(); as message) {
