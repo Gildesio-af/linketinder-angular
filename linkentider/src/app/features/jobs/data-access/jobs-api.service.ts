@@ -8,6 +8,13 @@ import type { JobResponseDto, JobsPageResponseDto } from '../models/job-response
 export class JobsApiService {
   private readonly http = inject(HttpClient);
 
+  getById(jobId: string, token: string): Observable<JobResponseDto> {
+    return this.http.get<JobResponseDto>(
+      `${environment.apiUrl}/core/jobs/${encodeURIComponent(jobId)}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+  }
+
   listByCompany(companyId: string, token: string): Observable<readonly JobResponseDto[]> {
     return this.listPage(companyId, token, 0).pipe(
       expand((response) => response.page.number + 1 < response.page.totalPages
