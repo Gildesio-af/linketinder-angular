@@ -1,51 +1,86 @@
 import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { signal } from '@angular/core';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { CompanyCandidates } from './company-candidates';
 import { SkillsChart } from '../../components/skills-chart/skills-chart';
+import { AuthSession } from '../../../../core/auth/auth-session';
+import { CompanySkillsApiService } from '../../data-access/company-skills-api.service';
+import type { SkillCount } from '../../models/skill-count';
 
 describe('CompanyCandidates', () => {
-  it('counts each skill once per candidate and updates when the list changes', () => {
-    const page = new CompanyCandidates();
-    const candidate = page.candidates()[0];
-    page.candidates.set([
-      { ...candidate, skills: ['Angular', 'Angular', 'Java'] },
-      { ...candidate, id: 'demo-2', skills: ['Angular'] },
-    ]);
-    expect(page.skills()).toEqual([
-      { name: 'Angular', count: 2 },
-      { name: 'Java', count: 1 },
-    ]);
-    page.candidates.set([]);
-    expect(page.skills()).toEqual([]);
+  const params = new BehaviorSubject(convertToParamMap({ companyId: 'company-1' }));
+  const token = signal<string | null>('test-token');
+  const load = vi.fn();
+
+  beforeEach(() => {
+    params.next(convertToParamMap({ companyId: 'company-1' }));
+    token.set('test-token');
+    load.mockReset();
+    TestBed.configureTestingModule({
+      imports: [CompanyCandidates],
+      providers: [
+        { provide: ActivatedRoute, useValue: { paramMap: params } },
+        { provide: AuthSession, useValue: { token } },
+        { provide: CompanySkillsApiService, useValue: { load } },
+      ],
+    });
+    TestBed.overrideComponent(SkillsChart, { set: { template: '' } });
+    vi.spyOn(SkillsChart.prototype, 'ngAfterViewInit').mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('shows loading and API counts independently from the demo candidates', async () => {
+    const response = new Subject<readonly SkillCount[]>();
+    load.mockReturnValue(response);
+    const fixture = TestBed.createComponent(CompanyCandidates);
+    await fixture.whenStable();
+    expect(load).toHaveBeenCalledWith('company-1', 'test-token');
+    expect(fixture.nativeElement.textContent).toContain('Carregando competências');
+    expect(fixture.nativeElement.querySelector('app-candidate-card')).toBeTruthy();
+    response.next([{ id: 'sql', name: 'SQL', count: 0 }]);
+    await fixture.whenStable();
+    expect(fixture.componentInstance.skills()).toEqual([{ id: 'sql', name: 'SQL', count: 0 }]);
+    expect(fixture.nativeElement.querySelector('app-skills-chart')).toBeTruthy();
   });
 
-  it('shows loading, error, empty and candidate states', async () => {
-    TestBed.configureTestingModule({ imports: [CompanyCandidates] });
-    // Chart.js needs a real canvas; this test focuses on page state and composition.
-    TestBed.overrideComponent(SkillsChart, { set: { template: '' } });
-    const chartInit = vi
-      .spyOn(SkillsChart.prototype, 'ngAfterViewInit')
-      .mockImplementation(() => {});
+  it('clears stale counts and recovers from errors when the company changes', async () => {
+    const response = new Subject<readonly SkillCount[]>();
+    load.mockReturnValueOnce(response).mockReturnValue(of([]));
     const fixture = TestBed.createComponent(CompanyCandidates);
-    const page = fixture.componentInstance;
-    page.loadingCandidates.set(true);
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Carregando candidatos');
-    page.loadingCandidates.set(false);
-    page.candidatesError.set('Falha ao carregar');
+    response.error(new Error('failed'));
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
-      'Falha ao carregar',
-    );
-    page.candidatesError.set(null);
+    expect(fixture.nativeElement.textContent).toContain('Não foi possível carregar as competências');
+    params.next(convertToParamMap({ companyId: 'company-2' }));
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('app-candidate-card').textContent).toContain(
-      'Candidato #001',
-    );
-    expect(fixture.nativeElement.querySelector('app-skills-chart')).toBeTruthy();
-    page.candidates.set([]);
+    expect(load).toHaveBeenLastCalledWith('company-2', 'test-token');
+    expect(fixture.componentInstance.skillsError()).toBeNull();
+    expect(fixture.componentInstance.skills()).toEqual([]);
+  });
+
+  it('cancels obsolete requests when the route changes', async () => {
+    const first = new Subject<readonly SkillCount[]>();
+    const second = new Subject<readonly SkillCount[]>();
+    load.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const fixture = TestBed.createComponent(CompanyCandidates);
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Nenhum candidato disponível');
-    chartInit.mockRestore();
+    params.next(convertToParamMap({ companyId: 'company-2' }));
+    await fixture.whenStable();
+    first.next([{ name: 'Old', count: 5 }]);
+    expect(fixture.componentInstance.skills()).toEqual([]);
+    second.next([{ id: 'new', name: 'New', count: 2 }]);
+    await fixture.whenStable();
+    expect(fixture.componentInstance.skills()[0].name).toBe('New');
+  });
+
+  it.each(['token', 'companyId'])('avoids requests when %s is missing', async (missing) => {
+    if (missing === 'token') token.set(null);
+    else params.next(convertToParamMap({}));
+    const fixture = TestBed.createComponent(CompanyCandidates);
+    await fixture.whenStable();
+    expect(load).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
   });
 });

@@ -1,4 +1,9 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { AuthSession } from '../../../../core/auth/auth-session';
+import { CompanySkillsApiService } from '../../data-access/company-skills-api.service';
 import { CandidateCard } from '../../../candidates/components/candidate-card/candidate-card';
 import type { PublicCandidate } from '../../../candidates/models/public-candidate';
 import { SkillsChart } from '../../components/skills-chart/skills-chart';
@@ -33,15 +38,41 @@ export class CompanyCandidates {
     // A confirmação visual de sucesso depende da resposta da API.
   }
 
-  readonly skills = computed<readonly SkillCount[]>(() => {
-    const counts = new Map<string, number>();
-    for (const candidate of this.candidates()) {
-      for (const skill of new Set(candidate.skills)) {
-        counts.set(skill, (counts.get(skill) ?? 0) + 1);
-      }
-    }
-    return Array.from(counts, ([name, count]) => ({ name, count })).sort(
-      (a, b) => b.count - a.count || a.name.localeCompare(b.name),
-    );
-  });
+  readonly skills = signal<readonly SkillCount[]>([]);
+  readonly loadingSkills = signal(false);
+  readonly skillsError = signal<string | null>(null);
+
+  constructor() {
+    const route = inject(ActivatedRoute);
+    const session = inject(AuthSession);
+    const api = inject(CompanySkillsApiService);
+
+    combineLatest([
+      route.paramMap.pipe(map((params) => params.get('companyId')), distinctUntilChanged()),
+      toObservable(session.token),
+    ]).pipe(
+      switchMap(([companyId, token]) => {
+        if (!companyId || !token) {
+          return of({
+            skills: [] as readonly SkillCount[], loading: false,
+            error: !token ? 'Entre na sua conta para consultar as competências.'
+              : 'Empresa não identificada na URL.',
+          });
+        }
+        return api.load(companyId, token).pipe(
+          map((skills) => ({ skills, loading: false, error: null })),
+          startWith({ skills: [] as readonly SkillCount[], loading: true, error: null }),
+          catchError(() => of({
+            skills: [] as readonly SkillCount[], loading: false,
+            error: 'Não foi possível carregar as competências. Tente novamente.',
+          })),
+        );
+      }),
+      takeUntilDestroyed(),
+    ).subscribe((state) => {
+      this.skills.set(state.skills);
+      this.loadingSkills.set(state.loading);
+      this.skillsError.set(state.error);
+    });
+  }
 }
