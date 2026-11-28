@@ -9,6 +9,12 @@ export class AddressesApiService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/core/addresses`;
 
+  getById(addressId: string, token: string): Observable<AddressResponseDto> {
+    return this.http.get<AddressResponseDto>(`${this.url}/${encodeURIComponent(addressId)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  }
+
   listByUser(userId: string, token: string): Observable<readonly AddressResponseDto[]> {
     return this.http.get<readonly AddressResponseDto[]>(
       `${this.url}/user/${encodeURIComponent(userId)}`,
