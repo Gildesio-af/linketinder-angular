@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import type { AddressCreateDto, AddressResponseDto } from '../models/address';
+import type { AddressCreateDto, AddressResponseDto, AddressUpdateDto } from '../models/address';
 
 @Service()
 export class AddressesApiService {
@@ -22,5 +22,19 @@ export class AddressesApiService {
     return this.http.post<AddressResponseDto>(this.url, request, {
       headers: { Authorization: `Bearer ${token}` },
     });
+  }
+
+  update(
+    addressId: string,
+    request: AddressUpdateDto,
+    token: string,
+  ): Observable<AddressResponseDto> {
+    return this.http.put<AddressResponseDto>(
+      `${this.url}/${encodeURIComponent(addressId)}`,
+      request,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
   }
 }

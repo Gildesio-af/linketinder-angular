@@ -1,4 +1,13 @@
-import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  OnChanges,
+  output,
+  signal,
+  SimpleChanges,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FieldState, FormField, form, maxLength, required, validate } from '@angular/forms/signals';
 import {
@@ -18,6 +27,7 @@ import { CountriesApiService } from '../../data-access/countries-api.service';
 import type {
   AddressCreateDto,
   AddressResponseDto,
+  AddressUpdateDto,
   CountryResponseDto,
 } from '../../models/address';
 
@@ -27,9 +37,10 @@ import type {
   templateUrl: './address-create.html',
   styleUrls: ['../../../../shared/ui/form-controls.css'],
 })
-export class AddressCreate {
+export class AddressCreate implements OnChanges {
   readonly userId = input.required<string>();
   readonly token = input.required<string>();
+  readonly editingAddress = input<AddressResponseDto | null>(null);
   readonly created = output<AddressResponseDto>();
   readonly cancelled = output<void>();
   private readonly api = inject(AddressesApiService);
@@ -80,6 +91,35 @@ export class AddressCreate {
   readonly countriesError = signal<string | null>(null);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['editingAddress']) return;
+    const current = this.editingAddress();
+    this.draft.set(
+      current
+        ? {
+            cep: current.cep,
+            street: current.street,
+            number: current.number,
+            complement: current.complement,
+            neighborhood: current.neighborhood,
+            city: current.city,
+            state: current.state,
+            countryId: current.countryId,
+          }
+        : {
+            cep: '',
+            street: '',
+            number: '',
+            complement: '',
+            neighborhood: '',
+            city: '',
+            state: '',
+            countryId: '',
+          },
+    );
+    this.address().reset(this.draft());
+  }
 
   constructor() {
     const countriesApi = inject(CountriesApiService);
@@ -133,14 +173,16 @@ export class AddressCreate {
     this.error.set(null);
     const token = this.token();
     const value = this.draft();
-    const request: AddressCreateDto = {
+    const request = {
       ...value,
       city: value.city.trim(),
       state: value.state.trim(),
       userId: this.userId(),
     };
-    this.api
-      .create(request, token)
+    const save$ = this.editingAddress()
+      ? this.api.update(this.editingAddress()!.id, { ...request, userId: this.userId() }, token)
+      : this.api.create({ ...request, userId: this.userId() }, token);
+    save$
       .pipe(
         takeUntil(this.tokenChanges.pipe(filter((current) => current !== token))),
         takeUntilDestroyed(this.destroyRef),

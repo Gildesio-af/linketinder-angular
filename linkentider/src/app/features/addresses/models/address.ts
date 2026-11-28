@@ -25,6 +25,10 @@ export interface AddressCreateDto {
   countryId: string;
 }
 
+export interface AddressUpdateDto extends Omit<AddressCreateDto, 'userId'> {
+  userId: string;
+}
+
 export interface CountryResponseDto {
   readonly id: string;
   readonly name: string;
