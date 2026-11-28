@@ -1,28 +1,27 @@
 <article class="candidate-card">
   <header class="candidate-header">
     <div class="candidate-avatar">
-      <img
-        ngSrc="assets/user.svg"
-        alt=""
-        width="20"
-        height="20"
-      />
+      <img ngSrc="assets/user.svg" alt="" width="20" height="20" />
     </div>
 
-    <h2>{{ candidate.displayName }}</h2>
+    <h2>{{ candidate().displayName }}</h2>
   </header>
+
+  @if (candidate().locations?.length) {
+    <p>Localização: {{ candidate().locations?.join('; ') }}</p>
+  }
 
   <section>
     <h3>Descrição</h3>
 
     <p>
-      {{ candidate.description || 'Descrição não informada.' }}
+      {{ candidate().description || 'Descrição não informada.' }}
     </p>
   </section>
 
-  @if (candidate.skills.length > 0) {
+  @if (candidate().skills.length > 0) {
     <ul class="candidate-skills" aria-label="Competências">
-      @for (skill of candidate.skills; track $index) {
+      @for (skill of candidate().skills; track $index) {
         <li>{{ skill }}</li>
       }
     </ul>
@@ -34,35 +33,32 @@
     <button
       type="button"
       class="btn-interest"
-      [disabled]="candidate.liked || liking"
-      [attr.aria-busy]="liking"
+      [class.btn-remove-interest]="candidate().liked"
+      [disabled]="liking()"
+      [attr.aria-busy]="liking()"
+      [attr.aria-pressed]="candidate().liked"
       (click)="demonstrateInterest()"
     >
-      <img
-        ngSrc="assets/heart-outline.svg"
-        alt=""
-        width="24"
-        height="24"
-      />
+      <img ngSrc="assets/heart-outline.svg" alt="" width="24" height="24" />
 
-      @if (liking) {
-        Enviando interesse...
-      } @else if (candidate.liked) {
-        Interesse enviado!
+      @if (liking()) {
+        {{ candidate().liked ? 'Removendo interesse...' : 'Enviando interesse...' }}
+      } @else if (candidate().liked) {
+        Remover interesse
       } @else {
         Demonstrar interesse
       }
     </button>
 
     <span class="sr-only" role="status">
-      @if (candidate.liked) {
-        Interesse enviado para {{ candidate.displayName }}.
+      @if (candidate().liked) {
+        Interesse enviado para {{ candidate().displayName }}.
       }
     </span>
 
-    @if (errorMessage) {
+    @if (errorMessage()) {
       <p class="error-message" role="alert">
-        {{ errorMessage }}
+        {{ errorMessage() }}
       </p>
     }
   </div>

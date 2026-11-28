@@ -3,5 +3,6 @@ export interface PublicCandidate {
   readonly displayName: string;
   readonly description: string;
   readonly skills: readonly string[];
+  readonly locations?: readonly string[];
   readonly liked: boolean;
 }

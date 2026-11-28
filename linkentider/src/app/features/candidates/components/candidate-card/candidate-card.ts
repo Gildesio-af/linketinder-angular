@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import type { PublicCandidate } from '../../models/public-candidate';
 
 @Component({
@@ -9,21 +9,13 @@ import type { PublicCandidate } from '../../models/public-candidate';
   styleUrl: './candidate-card.css',
 })
 export class CandidateCard {
-  @Input({ required: true })
-  candidate!: PublicCandidate;
-
-  @Input()
-  liking = false;
-
-  @Input()
-  errorMessage: string | null = null;
-
-  @Output()
-  readonly interest = new EventEmitter<string>();
+  readonly candidate = input.required<PublicCandidate>();
+  readonly liking = input(false);
+  readonly errorMessage = input<string | null>(null);
+  readonly interest = output<string>();
 
   demonstrateInterest(): void {
-    if (this.candidate.liked || this.liking) return;
-
-    this.interest.emit(this.candidate.id);
+    if (this.liking()) return;
+    this.interest.emit(this.candidate().id);
   }
 }

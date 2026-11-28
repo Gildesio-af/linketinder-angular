@@ -66,3 +66,38 @@
     max-height: 65dvh;
   }
 }
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+button {
+  padding: 10px 14px;
+  border: 1px solid #006c49;
+  border-radius: 8px;
+  background: white;
+  color: #006c49;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  color: #555;
+  border-color: #777;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #006c49;
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

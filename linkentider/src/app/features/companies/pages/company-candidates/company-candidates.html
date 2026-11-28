@@ -1,5 +1,10 @@
+<h1 class="sr-only">Candidatos disponíveis</h1>
 <div class="candidates-workspace">
-  <aside class="skills-panel" tabindex="0" aria-label="Candidatos por competência exigida nas vagas">
+  <aside
+    class="skills-panel"
+    tabindex="0"
+    aria-label="Candidatos por competência exigida nas vagas"
+  >
     @if (loadingSkills()) {
       <p role="status">Carregando competências...</p>
     } @else if (skillsError(); as message) {
@@ -20,6 +25,7 @@
         <p role="status">Carregando candidatos...</p>
       } @else if (candidatesError(); as message) {
         <p role="alert">{{ message }}</p>
+        <button type="button" (click)="reloadCandidates()">Tentar novamente</button>
       } @else {
         @for (candidate of candidates(); track candidate.id) {
           <app-candidate-card
@@ -33,5 +39,24 @@
         }
       }
     </div>
+    @if (totalPages() > 0) {
+      <nav class="pagination" aria-label="Paginação de candidatos">
+        <button
+          type="button"
+          (click)="changePage(page() - 1)"
+          [disabled]="loadingCandidates() || pendingLikes().size > 0 || page() === 0"
+        >
+          Anterior
+        </button>
+        <span role="status">Página {{ page() + 1 }} de {{ totalPages() }}</span>
+        <button
+          type="button"
+          (click)="changePage(page() + 1)"
+          [disabled]="loadingCandidates() || pendingLikes().size > 0 || page() + 1 >= totalPages()"
+        >
+          Próxima
+        </button>
+      </nav>
+    }
   </section>
 </div>
