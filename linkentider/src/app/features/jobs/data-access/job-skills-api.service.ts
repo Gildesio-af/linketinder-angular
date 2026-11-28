@@ -8,6 +8,13 @@ import type { SkillAssociationCreateDto } from '../../skills/models/skill';
 export class JobSkillsApiService {
   private readonly http = inject(HttpClient);
 
+  remove(jobId: string, skillId: string, token: string): Observable<void> {
+    return this.http.delete<void>(
+      `${environment.apiUrl}/skill/jobs/${encodeURIComponent(jobId)}/skills/${encodeURIComponent(skillId)}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+  }
+
   associate(jobId: string, request: SkillAssociationCreateDto, token: string): Observable<void> {
     return this.http.post<void>(
       `${environment.apiUrl}/skill/jobs/${encodeURIComponent(jobId)}/skills`,

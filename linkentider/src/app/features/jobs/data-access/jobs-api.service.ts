@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { EMPTY, Observable, expand, reduce } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import type { JobUpdateDto } from '../models/job-update';
 import type { JobCreateDto } from '../models/job-create';
 import type { JobResponseDto, JobsPageResponseDto } from '../models/job-response';
 
@@ -11,6 +12,18 @@ export class JobsApiService {
 
   create(request: JobCreateDto, token: string): Observable<JobResponseDto> {
     return this.http.post<JobResponseDto>(`${environment.apiUrl}/core/jobs`, request, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  }
+
+  update(jobId: string, request: JobUpdateDto, token: string): Observable<unknown> {
+    return this.http.put(`${environment.apiUrl}/core/jobs/${encodeURIComponent(jobId)}`, request, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  }
+
+  delete(jobId: string, token: string): Observable<unknown> {
+    return this.http.delete(`${environment.apiUrl}/core/jobs/${encodeURIComponent(jobId)}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
   }
