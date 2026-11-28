@@ -65,6 +65,7 @@ p {
 }
 
 .candidate-actions {
+  position: relative;
   display: grid;
   gap: 12px;
 }
