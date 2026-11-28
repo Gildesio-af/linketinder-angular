@@ -5,7 +5,7 @@ import { AuthSession } from '../../../../core/auth/auth-session';
 
 @Component({
   selector: 'app-company-layout',
-  imports: [NgOptimizedImage, RouterOutlet, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [NgOptimizedImage, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './company-layout.html',
   styleUrl: './company-layout.css',
 })

@@ -1,0 +1,52 @@
+<article class="candidate-card">
+  @if (item().candidate; as candidate) {
+    <header class="candidate-header">
+      <div class="candidate-avatar"><img ngSrc="assets/user.svg" alt="" width="20" height="20" /></div>
+      <h2>{{ candidate.name }} {{ candidate.lastName }}</h2>
+    </header>
+    <section>
+      <h3>Contato</h3>
+      @if (candidate.email) {
+        <a [href]="'mailto:' + candidate.email">{{ candidate.email }}</a>
+      } @else {
+        <p>E-mail não informado.</p>
+      }
+    </section>
+    <section>
+      <h3>Sobre o candidato</h3>
+      <p>{{ candidate.description || 'Descrição não informada.' }}</p>
+      @if (candidate.birthDate) {
+        <p>Data de nascimento: {{ candidate.birthDate | date:'dd/MM/yyyy' }}</p>
+      }
+    </section>
+    <section>
+      <h3>Competências do candidato</h3>
+      <ul class="candidate-skills">
+        @for (skill of candidate.skills; track skill.skillId) {
+          <li>{{ skill.skillName }} — {{ skill.level }}</li>
+        } @empty {
+          <li>Competências não informadas.</li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <h2>Candidato indisponível</h2>
+    <p class="error-message">Não foi possível carregar os dados do candidato. Atualize os matches para tentar novamente.</p>
+  }
+
+  <section class="matched-job">
+    <h3>Vaga do match</h3>
+    @if (item().job; as job) {
+      <p><strong>{{ job.name }}</strong></p>
+      <p>{{ job.description || 'Descrição não informada.' }}</p>
+      <ul class="candidate-skills" aria-label="Competências da vaga">
+        @for (skill of job.skills; track skill.skillId) {
+          <li>{{ skill.skillName }} — {{ skill.level }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="error-message">Não foi possível carregar a vaga. Atualize os matches para tentar novamente.</p>
+    }
+  </section>
+  <p>Match em <time [attr.datetime]="item().match.createdAt">{{ item().match.createdAt | date:'dd/MM/yyyy HH:mm' }}</time></p>
+</article>

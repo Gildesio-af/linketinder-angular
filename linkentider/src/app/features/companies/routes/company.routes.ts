@@ -8,6 +8,11 @@ export const COMPANY_ROUTES: Routes = [
     children: [
       { path: '', redirectTo: 'candidates', pathMatch: 'full' },
       {
+        path: 'matches',
+        loadComponent: () =>
+          import('../../matches/pages/company-matches/company-matches').then((m) => m.CompanyMatches),
+      },
+      {
         path: ':companyId/candidates',
         loadComponent: () =>
           import('../pages/company-candidates/company-candidates').then((m) => m.CompanyCandidates),

@@ -1,0 +1,23 @@
+<section aria-labelledby="matches-title" [attr.aria-busy]="loading()">
+  <header>
+    <div>
+      <h1 id="matches-title">Meus Matches</h1>
+      <p>Conheça os candidatos que deram match com suas vagas e entre em contato.</p>
+    </div>
+    <button type="button" (click)="reload()" [disabled]="loading()">Atualizar matches</button>
+  </header>
+
+  @if (loading()) {
+    <p role="status">Carregando matches...</p>
+  } @else if (error(); as message) {
+    <p role="alert">{{ message }}</p>
+  } @else {
+    <div class="matches-grid">
+      @for (item of matches(); track item.match.id) {
+        <app-match-card [item]="item" />
+      } @empty {
+        <p role="status">Você ainda não tem matches.</p>
+      }
+    </div>
+  }
+</section>

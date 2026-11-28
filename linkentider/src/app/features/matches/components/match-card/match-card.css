@@ -1,0 +1,4 @@
+.candidate-card { height: 100%; align-content: start; }
+.matched-job { display: grid; gap: 12px; border-top: 1px solid #e5e7eb; padding-top: 20px; }
+a { color: #006c49; overflow-wrap: anywhere; }
+a:focus-visible { outline: 3px solid #006c49; outline-offset: 3px; }
