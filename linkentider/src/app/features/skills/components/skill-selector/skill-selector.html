@@ -1,0 +1,124 @@
+<section aria-label="Seleção de competências" class="fields">
+  <form (submit)="search($event)" novalidate>
+    <div class="field">
+      <label for="skill-search">Pesquisar competência pelo nome exato</label>
+      <input id="skill-search" type="search" [formField]="searchForm.name" />
+    </div>
+    <div class="actions">
+      <button type="submit" [disabled]="searchForm().invalid() || disabled() || creating()">
+        Pesquisar
+      </button>
+      <button
+        class="secondary"
+        type="button"
+        (click)="browse()"
+        [disabled]="disabled() || creating()"
+      >
+        Ver todas
+      </button>
+      <button
+        class="secondary"
+        type="button"
+        (click)="create()"
+        [disabled]="searchForm().invalid() || disabled() || creating()"
+      >
+        {{ creating() ? 'Criando competência...' : 'Criar competência com esse nome' }}
+      </button>
+    </div>
+  </form>
+  @if (createError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Carregando competências...</p>
+  } @else if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+    <button class="secondary" type="button" (click)="retry()" [disabled]="disabled()">
+      Tentar consultar competências novamente
+    </button>
+  } @else {
+    <ul class="skill-options" aria-label="Competências disponíveis">
+      @for (skill of results(); track skill.id) {
+        <li>
+          <span>{{ skill.name }}</span
+          ><button
+            class="secondary"
+            type="button"
+            (click)="add(skill)"
+            [disabled]="disabled() || selectedIds().has(skill.id)"
+            [attr.aria-label]="'Adicionar ' + skill.name"
+          >
+            {{ selectedIds().has(skill.id) ? 'Selecionada' : 'Adicionar' }}
+          </button>
+        </li>
+      } @empty {
+        <li role="status">
+          {{
+            notFound()
+              ? 'Nenhuma competência encontrada com esse nome exato.'
+              : 'Nenhuma competência disponível.'
+          }}
+        </li>
+      }
+    </ul>
+  }
+  @if (totalPages() > 0) {
+    <nav class="actions" aria-label="Paginação de competências">
+      <button
+        class="secondary"
+        type="button"
+        (click)="changePage(page() - 1)"
+        [disabled]="disabled() || loading() || page() === 0"
+      >
+        Anterior
+      </button>
+      <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+      <button
+        class="secondary"
+        type="button"
+        (click)="changePage(page() + 1)"
+        [disabled]="disabled() || loading() || page() + 1 >= totalPages()"
+      >
+        Próxima
+      </button>
+    </nav>
+  }
+  <section class="fields" aria-labelledby="selected-skills-title">
+    <h3 id="selected-skills-title">Competências selecionadas</h3>
+    <p class="hint">Escolha um nível para cada competência.</p>
+    @for (skill of selected(); track skill.skillId) {
+      <div class="selected-skill">
+        <div class="field">
+          <label [for]="'skill-level-' + skill.skillId">Nível de {{ skill.name }}</label>
+          <select
+            [id]="'skill-level-' + skill.skillId"
+            [value]="skill.level"
+            (change)="setLevel(skill.skillId, $event)"
+            [disabled]="disabled() || lockedIds().has(skill.skillId)"
+          >
+            <option value="">Selecione o nível</option>
+            @for (level of levels; track level.value) {
+              <option [value]="level.value">{{ level.label }}</option>
+            }
+          </select>
+        </div>
+        @if (lockedIds().has(skill.skillId)) {
+          <span>Confirmada</span>
+        } @else {
+          <button
+            class="secondary"
+            type="button"
+            (click)="remove(skill.skillId)"
+            [disabled]="disabled()"
+            [attr.aria-label]="'Remover ' + skill.name"
+          >
+            Remover
+          </button>
+        }
+      </div>
+    } @empty {
+      <p class="hint">Nenhuma competência selecionada.</p>
+    }
+  </section>
+  <p class="hint" role="status">{{ notice() }}</p>
+</section>

@@ -1,0 +1,28 @@
+.skill-options {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 4px;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #006c49 #e8f5ee;
+}
+.skill-options li,
+.selected-skill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: #f8f9fa;
+  border: 1px solid #dde2e3;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.selected-skill .field {
+  flex: 1;
+  min-width: min(100%, 180px);
+}
