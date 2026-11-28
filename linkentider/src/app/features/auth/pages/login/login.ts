@@ -57,6 +57,8 @@ export class Login {
           this.form.controls.password.reset();
           if (payload.role === 'ROLE_COMPANY') {
             void this.router.navigate(['/companies', payload.sub, 'candidates']);
+          } else if (payload.role === 'ROLE_CANDIDATE') {
+            void this.router.navigateByUrl('/candidates/jobs');
           }
         },
         error: (error: HttpErrorResponse) => {

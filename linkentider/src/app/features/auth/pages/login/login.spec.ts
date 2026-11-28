@@ -34,6 +34,7 @@ describe('Login', () => {
     }).compileComponents();
 
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
     await fixture.whenStable();
@@ -138,7 +139,7 @@ describe('Login', () => {
     expect(submitButton.disabled).toBe(false);
   });
 
-  it('mantém outras roles sem redirecionamento para a empresa', async () => {
+  it('redireciona candidatos para as vagas disponíveis', async () => {
     component.form.setValue(credentials);
     submitForm();
     response.next({ token: makeToken('ROLE_CANDIDATE') });
@@ -146,6 +147,7 @@ describe('Login', () => {
     await fixture.whenStable();
     expect(setToken).toHaveBeenCalledWith(makeToken('ROLE_CANDIDATE'));
     expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/candidates/jobs');
   });
 
   it.each([
