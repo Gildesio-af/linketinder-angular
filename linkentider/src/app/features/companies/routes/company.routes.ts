@@ -1,8 +1,13 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from '../../../core/guards/role.guard';
+
+const companyGuard = roleGuard('ROLE_COMPANY');
 
 export const COMPANY_ROUTES: Routes = [
   {
     path: '',
+    canActivate: [companyGuard],
+    canActivateChild: [companyGuard],
     loadComponent: () =>
       import('../layouts/company-layout/company-layout').then((m) => m.CompanyLayout),
     children: [

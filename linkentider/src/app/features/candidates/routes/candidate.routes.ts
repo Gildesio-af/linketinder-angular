@@ -1,7 +1,12 @@
 import type { Routes } from '@angular/router';
+import { roleGuard } from '../../../core/guards/role.guard';
+
+const candidateGuard = roleGuard('ROLE_CANDIDATE');
 export const CANDIDATE_ROUTES: Routes = [
   {
     path: '',
+    canActivate: [candidateGuard],
+    canActivateChild: [candidateGuard],
     loadComponent: () =>
       import('../layouts/candidate-layout/candidate-layout').then((m) => m.CandidateLayout),
     children: [
