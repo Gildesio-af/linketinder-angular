@@ -7,6 +7,15 @@ function token(payload: unknown): string {
 }
 
 describe('readTokenPayload', () => {
+  it('preserva a expiração numérica quando informada', () => {
+    expect(readTokenPayload(token({ sub: 'id', role: 'ROLE_CANDIDATE', exp: 123 })))
+      .toEqual({ sub: 'id', role: 'ROLE_CANDIDATE', exp: 123 });
+  });
+
+  it.each(['123', null, {}])('rejeita expiração inválida %j', (exp) => {
+    expect(readTokenPayload(token({ sub: 'id', role: 'ROLE_CANDIDATE', exp }))).toBeNull();
+  });
+
   it('reads sub and role from a UTF-8 base64url payload', () => {
     expect(readTokenPayload(token({ sub: 'company-1', role: 'ROLE_COMPANY', name: 'Empresa São José' })))
       .toEqual({ sub: 'company-1', role: 'ROLE_COMPANY' });
