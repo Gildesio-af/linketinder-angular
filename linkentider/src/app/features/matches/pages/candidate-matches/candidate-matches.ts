@@ -1,44 +1,28 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { Subject, catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
+import { Subject, catchError, combineLatest, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { AuthSession } from '../../../../core/auth/auth-session';
 import { MatchesApiService } from '../../data-access/matches-api.service';
-import type { MatchResponseDto } from '../../models/match-response';
+import type { CandidateMatch } from '../../models/candidate-match';
+import { CandidateMatchCard } from '../../components/candidate-match-card/candidate-match-card';
+import { JobsApiService } from '../../../jobs/data-access/jobs-api.service';
+import { CompaniesApiService } from '../../../companies/data-access/companies-api.service';
 @Component({
   selector: 'app-candidate-matches',
-  template: `<h1 class="title-font">Meus Matches</h1>
-    @if (loading()) {
-      <p role="status">Carregando matches…</p>
-    } @else if (error()) {
-      <p role="alert">{{ error() }}</p>
-      <button type="button" (click)="reload()">Tentar novamente</button>
-    } @else {
-      @for (match of matches(); track match.id) {
-        <p>Interesse mútuo confirmado para a vaga {{ match.jobId }}.</p>
-      } @empty {
-        <p>Nenhum match no momento.</p>
-      }
-    }`,
-  styles: `
-    p {
-      margin-block: 24px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-    button {
-      padding: 12px;
-      cursor: pointer;
-    }
-  `,
+  imports: [CandidateMatchCard],
+  templateUrl: './candidate-matches.html',
+  styleUrl: './candidate-matches.css',
 })
 export class CandidateMatches {
   private readonly refresh = new Subject<void>();
-  readonly matches = signal<readonly MatchResponseDto[]>([]);
+  readonly matches = signal<readonly CandidateMatch[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
   constructor() {
     const session = inject(AuthSession);
     const api = inject(MatchesApiService);
+    const jobsApi = inject(JobsApiService);
+    const companiesApi = inject(CompaniesApiService);
     combineLatest([toObservable(session.token), this.refresh.pipe(startWith(undefined))])
       .pipe(
         switchMap(([token]) => {
@@ -50,8 +34,23 @@ export class CandidateMatches {
               error: 'Entre na sua conta para consultar seus matches.',
             });
           return api.list(token).pipe(
+            map((matches) => matches.filter((match) => match.candidateId === userId)),
+            switchMap((matches) =>
+              matches.length === 0
+                ? of([])
+                : forkJoin(
+                    matches.map((match) =>
+                      forkJoin({
+                        company: companiesApi
+                          .getProfile(match.companyId, token)
+                          .pipe(catchError(() => of(null))),
+                        job: jobsApi.getById(match.jobId, token).pipe(catchError(() => of(null))),
+                      }).pipe(map((details): CandidateMatch => ({ match, ...details }))),
+                    ),
+                  ),
+            ),
             map((matches) => ({
-              matches: matches.filter((match) => match.candidateId === userId),
+              matches,
               loading: false,
               error: '',
             })),
@@ -70,6 +69,6 @@ export class CandidateMatches {
       });
   }
   reload(): void {
-    this.refresh.next();
+    if (!this.loading()) this.refresh.next();
   }
 }
