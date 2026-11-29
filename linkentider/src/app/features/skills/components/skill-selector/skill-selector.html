@@ -90,7 +90,9 @@
   }
   <section class="fields" aria-labelledby="selected-skills-title">
     <h3 id="selected-skills-title">Competências selecionadas</h3>
-    <p class="hint">Escolha um nível para cada competência.</p>
+    @if (showSelectionHints()) {
+      <p class="hint">Escolha um nível para cada competência.</p>
+    }
     @for (skill of selected(); track skill.skillId) {
       <div class="selected-skill">
         <div class="field">
@@ -122,8 +124,12 @@
         }
       </div>
     } @empty {
-      <p class="hint">Nenhuma competência selecionada.</p>
+      @if (showSelectionHints()) {
+        <p class="hint">Nenhuma competência selecionada.</p>
+      }
     }
   </section>
-  <p class="hint" role="status">{{ notice() }}</p>
+  @if (showSelectionHints()) {
+    <p class="hint" role="status">{{ notice() }}</p>
+  }
 </section>

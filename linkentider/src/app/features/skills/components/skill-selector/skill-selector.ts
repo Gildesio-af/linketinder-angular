@@ -41,6 +41,7 @@ export class SkillSelector {
   readonly busyChange = output<boolean>();
   readonly token = input.required<string>();
   readonly disabled = input(false);
+  readonly showSelectionHints = input(true);
   readonly lockedIds = input<ReadonlySet<string>>(new Set());
   readonly excludedIds = input<ReadonlySet<string>>(new Set());
   readonly selected = model<readonly SkillSelection[]>([]);
