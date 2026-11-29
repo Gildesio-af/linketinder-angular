@@ -37,12 +37,12 @@ As áreas internas são protegidas por guards de autenticação e role. Login e 
 | Vitest | 5 | Testes automatizados |
 | jsdom | 31 | Ambiente DOM para testes |
 
-As versões exatas das dependências estão no [package-lock.json](./package-lock.json).
+As versões exatas das dependências estão no [package-lock.json](./linkentider/package-lock.json).
 
 ## Pré-requisitos
 
 - Node.js compatível com o Angular CLI instalado: mínimo de **22.22.3** na linha 22, **24.15.0** na linha 24 ou **26.0.0** na linha 26.
-- npm; o projeto declara **11.16.0** em [package.json](./package.json).
+- npm; o projeto declara **11.16.0** em [package.json](./linkentider/package.json).
 - Backend disponível, com os endpoints consumidos pelos serviços do frontend.
 
 Verifique as versões do ambiente:
@@ -54,9 +54,10 @@ npm --version
 
 ## Instalação e execução
 
-Na pasta que contém [package.json](./package.json), instale as dependências:
+A partir da raiz do repositório, entre na pasta da aplicação e instale as dependências:
 
 ```bash
+cd linkentider
 npm ci
 ```
 
@@ -72,7 +73,7 @@ Para experimentar os fluxos, cadastre um candidato ou uma empresa e faça login 
 
 ## Configuração da API
 
-Em desenvolvimento, a URL base está em [environment.development.ts](./src/environments/environment.development.ts):
+Em desenvolvimento, a URL base está em [environment.development.ts](./linkentider/src/environments/environment.development.ts):
 
 ```ts
 export const environment = {
@@ -86,11 +87,11 @@ Os serviços consomem recursos sob caminhos como `/core/auth/login`, `/core/cand
 
 ### Ambientes e publicação
 
-O [angular.json](./angular.json) substitui [environment.ts](./src/environments/environment.ts) pela configuração de desenvolvimento ao executar `npm start`.
+O [angular.json](./linkentider/angular.json) substitui [environment.ts](./linkentider/src/environments/environment.ts) pela configuração de desenvolvimento ao executar `npm start`.
 
 Na configuração padrão de produção, `apiUrl` está vazio, fazendo com que os serviços que importam o ambiente padrão usem caminhos relativos à origem do site. Configure a URL de produção ou um proxy no servidor conforme a infraestrutura utilizada.
 
-**Particularidade atual:** o [AuthApi](./src/app/features/auth/data-access/auth-api.ts) importa diretamente o ambiente de desenvolvimento. Portanto, o login continua apontando para `http://localhost:8080` mesmo no build de produção. Essa configuração precisa ser alinhada antes de publicar em outro ambiente.
+**Particularidade atual:** o [AuthApi](./linkentider/src/app/features/auth/data-access/auth-api.ts) importa diretamente o ambiente de desenvolvimento. Portanto, o login continua apontando para `http://localhost:8080` mesmo no build de produção. Essa configuração precisa ser alinhada antes de publicar em outro ambiente.
 
 Os arquivos de ambiente são incluídos no código entregue ao navegador. Não coloque segredos ou chaves privadas neles.
 
@@ -117,9 +118,9 @@ As rotas `/candidates` e `/companies` redirecionam para vagas e candidatos, resp
 
 O login envia as credenciais para `POST /core/auth/login` e espera uma resposta com `token`. O frontend lê as claims `sub` (identificador do usuário), `role` e, quando presente, `exp` (expiração em segundos).
 
-O [AuthSession](./src/app/core/auth/auth-session.ts) mantém o estado da sessão com signals e armazena o token em `sessionStorage`, na chave `auth_token`. Os serviços enviam o token no header `Authorization: Bearer <token>` das requisições protegidas.
+O [AuthSession](./linkentider/src/app/core/auth/auth-session.ts) mantém o estado da sessão com signals e armazena o token em `sessionStorage`, na chave `auth_token`. Os serviços enviam o token no header `Authorization: Bearer <token>` das requisições protegidas.
 
-O [guard de role](./src/app/core/guards/role.guard.ts) verifica a entrada nas áreas e a navegação entre páginas filhas:
+O [guard de role](./linkentider/src/app/core/guards/role.guard.ts) verifica a entrada nas áreas e a navegação entre páginas filhas:
 
 - Sessão ausente, token ilegível ou expirado: limpa a sessão e redireciona para `/login`.
 - Role de outra área: redireciona o usuário para a área correspondente à sua role.
@@ -130,6 +131,8 @@ A leitura do token no navegador não valida sua assinatura. O backend precisa va
 O uso atual de `sessionStorage` permite acesso ao token por JavaScript e o expõe em caso de XSS. Não armazene senhas no navegador; uma eventual migração para cookies `HttpOnly` depende de alinhamento com o contrato do backend.
 
 ## Organização do código
+
+A aplicação Angular fica na pasta `linkentider/`. A estrutura abaixo é relativa a ela:
 
 ```text
 src/
@@ -158,6 +161,8 @@ Dentro de cada feature, `pages` coordena as telas, `components` contém partes d
 Os componentes usam signals para estado local, Reactive Forms para formulários e Observables para requisições HTTP. O backend é a fonte de verdade dos dados.
 
 ## Comandos
+
+Execute os comandos abaixo dentro da pasta `linkentider/`:
 
 | Comando | Finalidade |
 | --- | --- |
@@ -189,4 +194,4 @@ Não há runner de testes ponta a ponta ou script de lint configurado atualmente
 
 ## Desenvolvimento
 
-Consulte o [AGENTS.md](./AGENTS.md) para as convenções de arquitetura, integração HTTP, acessibilidade e evolução incremental adotadas neste repositório.
+Consulte o [AGENTS.md](./linkentider/AGENTS.md) para as convenções de arquitetura, integração HTTP, acessibilidade e evolução incremental adotadas neste repositório.
