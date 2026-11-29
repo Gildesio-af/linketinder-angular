@@ -11,35 +11,14 @@
       >Meus Matches</a
     >
     <button type="button" (click)="logout()">Sair</button>
-    <details class="profile">
-      <summary aria-label="Perfil do candidato">
-        <img ngSrc="assets/user.svg" alt="" width="16" height="16" />
-      </summary>
-      <div class="profile-info">
-        @if (profileLoading()) {
-          <p role="status">Carregando perfil…</p>
-        } @else if (profileError()) {
-          <p role="alert">{{ profileError() }}</p>
-        } @else if (profile(); as candidate) {
-          <dl>
-            <dt>Nome</dt>
-            <dd>{{ candidate.name }} {{ candidate.lastName }}</dd>
-            <dt>E-mail</dt>
-            <dd>{{ candidate.email }}</dd>
-            <dt>Descrição de aprendizado</dt>
-            <dd>{{ candidate.description }}</dd>
-          </dl>
-          <strong>Competências</strong>
-          <ul>
-            @for (skill of candidate.skills; track skill.skillId) {
-              <li>{{ skill.skillName }}</li>
-            } @empty {
-              <li>Nenhuma competência cadastrada.</li>
-            }
-          </ul>
-        }
-      </div>
-    </details>
+    <a
+      class="profile-link"
+      routerLink="/candidates/profile"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      aria-label="Perfil do candidato"
+      ><img ngSrc="assets/user.svg" alt="" width="16" height="16"
+    /></a>
   </nav>
 </header>
 <main><router-outlet /></main>

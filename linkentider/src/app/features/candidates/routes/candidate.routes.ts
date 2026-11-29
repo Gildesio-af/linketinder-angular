@@ -5,6 +5,11 @@ export const CANDIDATE_ROUTES: Routes = [
     loadComponent: () =>
       import('../layouts/candidate-layout/candidate-layout').then((m) => m.CandidateLayout),
     children: [
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('../pages/candidate-profile/candidate-profile').then((m) => m.CandidateProfile),
+      },
       { path: '', redirectTo: 'jobs', pathMatch: 'full' },
       {
         path: 'jobs',

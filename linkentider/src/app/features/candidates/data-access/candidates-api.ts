@@ -3,6 +3,7 @@ import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { CandidateRegistrationRequest } from '../models/candidate-registration-request';
+import type { CandidateUpdateDto } from '../models/candidate-update';
 import type { CandidateSkillCountResponse } from '../models/candidate-skill-count-response';
 import type { CandidateResponseDto, CandidatesPageResponseDto } from '../models/candidate-response';
 
@@ -22,6 +23,12 @@ export class CandidatesApi {
       `${environment.apiUrl}/core/candidates/${encodeURIComponent(candidateId)}`,
       { headers: { Authorization: `Bearer ${token}` } },
     );
+  }
+
+  updateProfile(request: CandidateUpdateDto, token: string): Observable<CandidateResponseDto> {
+    return this.http.put<CandidateResponseDto>(`${environment.apiUrl}/core/candidates`, request, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
   }
 
   countBySkills(
